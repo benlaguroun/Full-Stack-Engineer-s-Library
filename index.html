@@ -924,6 +924,17 @@ article.lesson .unlock-vols { grid-template-columns: repeat(auto-fill, minmax(22
 .cf-t td.cf-bad { color: var(--bad); font-weight: 600; }
 .cf-t td.cf-warn { color: var(--warn); }
 
+/* Volume 12 tools */
+.mcx-out { margin-top: 12px; }
+.mcx-verdict { margin: 0 0 8px; }
+.mcx-list, .ss-log { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.mcx-list li, .ss-log li { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); font-size: .92rem; overflow-wrap: anywhere; }
+.mcx-list li.cf-good, .ss-log li.cf-good { border-left: 4px solid var(--ok); }
+.mcx-list li.cf-warn, .ss-log li.cf-warn { border-left: 4px solid var(--warn); }
+.mcx-list li.cf-bad, .ss-log li.cf-bad { border-left: 4px solid var(--bad); }
+.ss-state { margin-top: 12px; }
+.mcx-verdict.cf-good { color: var(--ok); } .mcx-verdict.cf-bad { color: var(--bad); }
+
 </style>
 </head>
 <body>
@@ -5218,6 +5229,22 @@ const BOOK11_LESSONS = [
 ];
 </script>
 <script>
+/* book12.js */
+/* Volume 12: outline only. The lessons are in the full edition. */
+const BOOK12_LESSONS = [
+  { id: 'b12-l1', title: 'What a Progressive Web App is', minutes: 22, summary: 'Progressive enhancement, the three building blocks (HTTPS, a manifest, a service worker), what changed recently in browsers, PWA versus native app versus website, and when a PWA is the right choice for my-shop', locked: true },
+  { id: 'b12-l2', title: 'The web app manifest', minutes: 26, summary: 'Writing my-shop\u2019s manifest with app/manifest.ts in Next.js 16, every important field, icons and maskable icons, id, scope and start_url, display modes, shortcuts and screenshots, theme colours and iOS metadata, and what Chromium actually requires (recorded)', locked: true },
+  { id: 'b12-l3', title: 'Service workers and their lifecycle', minutes: 28, summary: 'What a service worker is, registering one, scope, the install, activate and fetch events, how updates reach users (waiting, skipWaiting and clients.claim, recorded across real deploys), and why to keep service workers out of development', locked: true },
+  { id: 'b12-l4', title: 'Caching strategies', minutes: 28, summary: 'The Cache API, the five strategies (cache first, network first, stale-while-revalidate, network only, cache only), a hand-written fetch handler for my-shop tested in Chromium, versioned caches, and what must never be cached', locked: true },
+  { id: 'b12-l5', title: 'Offline: fallbacks, data and storage', minutes: 26, summary: 'Designing for no connection: an offline fallback page, telling users the state of the network, keeping data with IndexedDB, queuing actions for later, storage quotas and persistence, and what my-shop should and should not do offline', locked: true },
+  { id: 'b12-l6', title: 'Serwist: production service workers for Next.js 16', minutes: 28, summary: 'Why a library, Serwist 9 with Turbopack (the route handler, the worker, the provider), precaching the build output, the default runtime caching for Next.js, the offline fallback, and adding your own routes with strategy classes', locked: true },
+  { id: 'b12-l7', title: 'Installing: prompts and app-like design', minutes: 24, summary: 'How users install a PWA on each platform, a custom install button with beforeinstallprompt (Chromium only), instructions for Safari and Firefox, detecting standalone mode, and designing the installed window (safe areas, navigation, links)', locked: true },
+  { id: 'b12-l8', title: 'Push notifications', minutes: 32, summary: 'How Web Push works (VAPID keys, push services, encrypted payloads), asking for permission well, subscribing and storing subscriptions per user, sending with web-push 4 (named exports), handling push and notification clicks in the service worker, iOS and Declarative Web Push, and removing dead subscriptions', locked: true },
+  { id: 'b12-l9', title: 'Background sync and device APIs', minutes: 26, summary: 'Sending queued actions when the connection returns (Background Sync in Chromium, an online-event fallback everywhere), periodic sync, and the device APIs a shop can use: Web Share, the Badging API, camera, location and files, with feature detection and permissions', locked: true },
+  { id: 'b12-l10', title: 'Testing, debugging and the PWA checklist', minutes: 26, summary: 'Debugging with DevTools\u2019 Application panel, testing service workers and offline behaviour automatically with Playwright, testing on real phones, the PWA launch checklist, the mistakes that hurt users, a capstone, and where to go after this library', locked: true }
+];
+</script>
+<script>
 /* app.js */
 /* ============ Library data ============ */
 /* A volume's lessons come from src/bookN.js. Volumes without a file yet show their planned chapters. */
@@ -5278,11 +5305,11 @@ const BOOKS = [
     outcomes: ['Explain build time, run time and what NEXT_PUBLIC_* really does', 'Deploy to Vercel or to your own server', 'Write a cached, non-root multi-stage Dockerfile', 'Automate CI and deployment with GitHub Actions', 'Set DNS, HTTPS and caching correctly', 'Deploy without downtime, roll back and monitor'],
     chips: ['Docker & Compose', 'Caddy 2.11', 'GitHub Actions'],
     plan: ['What deployment really is', 'A production build of my-shop', 'Managed platforms: Vercel and Railway', 'Containers: a Docker image for my-shop', 'Your own server: a VPS with Docker and Caddy', 'Git workflow and CI with GitHub Actions', 'Continuous deployment to your server', 'DNS, HTTPS and CDNs', 'Secrets, zero-downtime deploys and rollbacks', 'Monitoring, logs and the launch checklist'] },
-  { n: 12, title: 'Progressive Web Apps', tag: 'Installable and offline', tech: 'PWA',
-    lead: 'Make your web app installable and reliable offline: the manifest, icons and display modes, service workers and their lifecycle, caching strategies, offline support, background sync, push notifications, install prompts, device APIs, PWAs in Next.js with Serwist, and auditing with Lighthouse.',
-    outcomes: ['Make any app installable', 'Write and debug a service worker', 'Pick the right caching strategy', 'Send push notifications', 'Ship a PWA in Next.js'],
-    chips: ['Web App Manifest', 'Service Workers', 'Serwist'],
-    plan: ['What a PWA is', 'The manifest, icons and display modes', 'Service workers and their lifecycle', 'Caching strategies and offline support', 'Background sync and push notifications', 'Install prompts and device APIs', 'PWAs in Next.js with Serwist', 'Testing and auditing'] }
+  { n: 12, title: 'Progressive Web Apps', tag: 'Installable and offline', tech: 'Serwist 9.6 · Web Push',
+    lead: 'Make my-shop installable and reliable offline, with every behaviour recorded in Chromium against a real Next.js 16 build: what a PWA is in 2026, the manifest and the installability rules, service workers and their update lifecycle, caching strategies written by hand, offline pages, data and storage, Serwist for Next.js 16 with Turbopack, install prompts across platforms, push notifications end to end with web-push 4 (including iPhone Home Screen apps), background sync and device APIs, and testing with DevTools and Playwright before launch.',
+    outcomes: ['Explain what makes a web app installable on each platform', 'Write a manifest and a service worker by hand, and debug both', 'Choose and implement the right caching strategy per request', 'Add Serwist to a Next.js 16 app with an offline fallback', 'Send push notifications with VAPID and web-push 4', 'Test offline behaviour and installability automatically'],
+    chips: ['Serwist 9.6', 'web-push 4', 'Playwright'],
+    plan: ['What a Progressive Web App is', 'The web app manifest', 'Service workers and their lifecycle', 'Caching strategies', 'Offline: fallbacks, data and storage', 'Serwist for Next.js 16', 'Installing: prompts and app-like design', 'Push notifications', 'Background sync and device APIs', 'Testing, debugging and the PWA checklist'] }
 ];
 BOOKS.forEach(b => { b.lessons = LS(b.n); b.status = b.lessons ? 'ready' : 'planned'; if (!b.plan) b.plan = []; });
 const LESSON_INDEX = {};
@@ -5618,7 +5645,8 @@ const PRACTICE_TABS = [['play', 'Playground'], ['spec', 'Specificity'], ['box', 
   ['sqlplay', 'SQL playground'], ['joinviz', 'JOIN visualiser'], ['sqlpredict', 'Predict the result'], ['sqlplans', 'Which plan?'],
   ['pgplay', 'pg playground'], ['injection', 'Injection lab'], ['prismatrans', 'Prisma 7 → 8'], ['pgerror', 'Error codes'],
   ['hashlab', 'Hashing lab'], ['cookieflags', 'Cookie flags'], ['authcodes', 'Auth responses'], ['authhole', 'Find the hole'],
-  ['cachehdr', 'Cache-Control'], ['dnsdrill', 'DNS records'], ['envdrill', 'Build or run time?'], ['deploycmd', 'Deploy commands']];
+  ['cachehdr', 'Cache-Control'], ['dnsdrill', 'DNS records'], ['envdrill', 'Build or run time?'], ['deploycmd', 'Deploy commands'],
+  ['manifestcheck', 'Manifest checker'], ['swstrategy', 'Caching strategies'], ['swlifecycle', 'SW lifecycle'], ['pwafacts', 'PWA facts']];
 function viewPractice(tab) {
   tab = tab || 'play';
   app.innerHTML = '<div class="wrap" style="max-width:900px"><h1 style="font-size:40px">Practice room</h1>' +
@@ -5650,7 +5678,7 @@ function viewPractice(tab) {
     const x = TW_DRILL[Math.floor(Math.random() * TW_DRILL.length)];
     return { q: x[0], check: a => x[2].includes(a.trim().replace(/^\./, '')), ans: x[1], work: x[2].length > 1 ? 'Also accepted: ' + x[2].filter(c => c !== x[1]).join(', ') + '.' : 'Check it in the Class inspector tab.' };
   });
-  if (['eventloop', 'coerce', 'arrays', 'narrow', 'tserr', 'utility', 'rerender', 'hookdrill', 'renderdrill', 'routes', 'rscdrill', 'cachedrill', 'twinspect', 'turbograph', 'turbofilter', 'turbocache', 'joinviz', 'sqlpredict', 'sqlplans', 'injection', 'prismatrans', 'pgerror', 'hashlab', 'cookieflags', 'authcodes', 'authhole', 'cachehdr', 'dnsdrill', 'envdrill'].includes(tab)) { host.innerHTML = '<div class="widget" data-widget="' + tab + '"></div>'; initWidgets(host); return; }
+  if (['eventloop', 'coerce', 'arrays', 'narrow', 'tserr', 'utility', 'rerender', 'hookdrill', 'renderdrill', 'routes', 'rscdrill', 'cachedrill', 'twinspect', 'turbograph', 'turbofilter', 'turbocache', 'joinviz', 'sqlpredict', 'sqlplans', 'injection', 'prismatrans', 'pgerror', 'hashlab', 'cookieflags', 'authcodes', 'authhole', 'cachehdr', 'dnsdrill', 'envdrill', 'manifestcheck', 'swstrategy', 'swlifecycle', 'pwafacts'].includes(tab)) { host.innerHTML = '<div class="widget" data-widget="' + tab + '"></div>'; initWidgets(host); return; }
   if (tab === 'typeofdrill') drill(host, 'typeofdrill', 'What does typeof return?', 'Type the string typeof gives, for example number or object.', () => {
     const e = TYPEOF_DRILL[Math.floor(Math.random() * TYPEOF_DRILL.length)], r = new Function('return typeof (' + e + ')')();
     return { q: 'typeof ' + e, check: a => normAns(a) === r, ans: r, work: e === 'null' ? 'typeof null is "object": a bug from 1995 that can never be fixed without breaking the web.' : (/^\[|^\{|Date|Map|Math|JSON/.test(e) ? 'Arrays, plain objects and most built-ins are "object". Use Array.isArray() to detect arrays.' : 'typeof ' + e + ' → "' + r + '"') };
@@ -5738,6 +5766,10 @@ function initWidgets(root) {
     if (t === 'authcodes') authCodesWidget(w);
     if (t === 'authhole') authHoleWidget(w);
     if (t === 'cachehdr') cacheHeaderWidget(w);
+    if (t === 'manifestcheck') manifestCheckWidget(w);
+    if (t === 'swstrategy') swStrategyWidget(w);
+    if (t === 'swlifecycle') swLifecycleWidget(w);
+    if (t === 'pwafacts') pwaFactsWidget(w);
     if (t === 'dnsdrill') dnsDrillWidget(w);
     if (t === 'envdrill') envDrillWidget(w);
   });
@@ -7927,6 +7959,149 @@ function deployCmdDrill(host) {
   });
 }
 
+/* ---------- Volume 12 tools: manifest checker, caching strategy simulator, service worker lifecycle drill, PWA facts drill ---------- */
+const MANIFEST_SAMPLE = JSON.stringify({
+  id: '/', name: 'my-shop', short_name: 'my-shop', start_url: '/?source=pwa', scope: '/', display: 'standalone',
+  background_color: '#ffffff', theme_color: '#1d4ed8',
+  icons: [
+    { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    { src: '/icons/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+  ]
+}, null, 2);
+function manifestCheck(text) {
+  let m; const out = [];
+  try { m = JSON.parse(text); } catch (e) { return { ok: false, items: [['bad', 'Not valid JSON: ' + e.message + '. (JSON has no comments or trailing commas.)']] }; }
+  if (typeof m !== 'object' || !m || Array.isArray(m)) return { ok: false, items: [['bad', 'The manifest must be a JSON object.']] };
+  let ok = true;
+  const err = s => { ok = false; out.push(['bad', s]); }, warn = s => out.push(['warn', s]), good = s => out.push(['good', s]);
+  if (!m.name && !m.short_name) err('No name or short_name: Chromium reports manifest-missing-name-or-short-name.'); else good('Name: ' + (m.name || m.short_name));
+  if (m.short_name && m.short_name.length > 12) warn('short_name is ' + m.short_name.length + ' characters; under the icon only about 12 fit.');
+  const icons = Array.isArray(m.icons) ? m.icons : [];
+  const px = ic => String(ic.sizes || '').split(/\s+/).map(s => s.toLowerCase() === 'any' ? Infinity : parseInt(s, 10) || 0);
+  const purposes = ic => String(ic.purpose || 'any').split(/\s+/);
+  const anyIcons = icons.filter(ic => purposes(ic).includes('any'));
+  const big = anyIcons.filter(ic => px(ic).some(n => n >= 144));
+  if (!big.length) err('No icon of at least 144 px with purpose "any": Chromium reports manifest-missing-suitable-icon.');
+  else good('Installable icon: ' + big.map(ic => ic.sizes).join(', '));
+  if (!anyIcons.some(ic => px(ic).some(n => n >= 512 && n !== Infinity))) warn('Add a 512×512 icon for splash screens and install dialogs.');
+  if (!icons.some(ic => purposes(ic).includes('maskable'))) warn('No maskable icon: Android will shrink your icon onto a white disc.');
+  if (icons.some(ic => purposes(ic).includes('any') && purposes(ic).includes('maskable'))) warn('purpose "any maskable" in one entry: an icon padded for the safe zone looks too small as a regular icon. Use separate files.');
+  const display = m.display || 'browser';
+  if (display === 'browser' && !(Array.isArray(m.display_override) && m.display_override.some(d => ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay'].includes(d)))) err('display is "' + display + '"' + (m.display ? '' : ' (the default)') + ': Chromium reports manifest-display-not-supported. Use "standalone".');
+  else good('Display: ' + display + (m.display_override ? ' (override: ' + m.display_override.join(', ') + ')' : ''));
+  const base = 'https://myshop.example/';
+  let start, scope;
+  try { start = new URL(m.start_url || '/', base); } catch { err('start_url is not a valid URL.'); }
+  try { scope = m.scope ? new URL(m.scope, base) : null; } catch { warn('scope is not a valid URL and will be ignored.'); }
+  if (start && start.origin !== new URL(base).origin) err('start_url is on another origin; it must be same-origin with the page.');
+  if (start && scope && !start.href.startsWith(scope.href)) warn('start_url is outside scope: Chromium ignores the scope (recorded) and uses the start URL\u2019s folder instead.');
+  else if (start) good('start_url ' + start.pathname + start.search + (scope ? ' inside scope ' + scope.pathname : ' (scope defaults to its folder)'));
+  if (!m.id) warn('No id: the identity is derived from start_url, so changing start_url later makes a "different" app. Set id once.');
+  else good('id: ' + m.id);
+  if (!m.theme_color) warn('No theme_color: the title bar uses the browser default (Next.js: also set viewport.themeColor).');
+  if (!m.background_color) warn('No background_color: the splash screen may flash white or black.');
+  if (Array.isArray(m.screenshots) && m.screenshots.length) good('Screenshots: richer install dialog on Android and desktop Chromium.');
+  return { ok, items: out };
+}
+function manifestCheckWidget(w) {
+  const sid = uid('mc');
+  w.innerHTML = '<h4>Manifest checker</h4><p class="hint">Paste a web app manifest. Errors follow what Chromium 159 reported for each case (recorded with DevTools\u2019 installability check); warnings are best practice. Safari installs any site; the manifest only improves the result there.</p>' +
+    '<label class="field-in" for="' + sid + '"><span>manifest.webmanifest</span><textarea id="' + sid + '" class="sql-in" rows="14" spellcheck="false">' + esc(MANIFEST_SAMPLE) + '</textarea></label>' +
+    '<div class="row-btns"><button type="button" class="btn primary mc-check">Check ▶</button> <button type="button" class="btn mc-break">Try a broken one</button></div><div class="mcx-out" aria-live="polite"></div>';
+  const ta = $('#' + sid), out = $('.mcx-out', w);
+  const run = () => {
+    const r = manifestCheck(ta.value);
+    out.innerHTML = '<p class="mcx-verdict ' + (r.ok ? 'cf-good' : 'cf-bad') + '"><b>' + (r.ok ? 'Chromium would offer installation.' : 'Chromium would not offer installation.') + '</b></p><ul class="mcx-list">' +
+      r.items.map(([k, s]) => '<li class="cf-' + k + '">' + (k === 'good' ? '✓ ' : k === 'warn' ? '⚠ ' : '✗ ') + esc(s) + '</li>').join('') + '</ul>';
+  };
+  $('.mc-check', w).addEventListener('click', run);
+  $('.mc-break', w).addEventListener('click', () => {
+    ta.value = JSON.stringify({ short_name: 'my-shop-online-store', start_url: '/', scope: '/app/', display: 'browser', icons: [{ src: '/icon-96.png', sizes: '96x96', type: 'image/png', purpose: 'any maskable' }] }, null, 2);
+    run();
+  });
+  run();
+}
+
+/* Caching strategy simulator: one request at a time, with a cache, a server version and a network state. */
+function swStrategyWidget(w) {
+  const sid = uid('ss');
+  const S = { strategy: 'network-first', network: 'online', server: 1, cache: null, log: [] };
+  w.innerHTML = '<h4>Caching strategy simulator</h4><p class="hint">Pick a strategy and a network state, then send requests. Change the server\u2019s version to see which strategies notice. This models the hand-written strategies of Lesson 12.4.</p>' +
+    '<div class="cf-grid">' +
+    '<label class="field-in" for="' + sid + 's"><span>Strategy</span><select id="' + sid + 's"><option value="cache-first">Cache first</option><option value="network-first" selected>Network first</option><option value="swr">Stale-while-revalidate</option><option value="network-only">Network only</option><option value="cache-only">Cache only</option></select></label>' +
+    '<label class="field-in" for="' + sid + 'n"><span>Network</span><select id="' + sid + 'n"><option value="online">Online</option><option value="offline">Offline</option></select></label>' +
+    '</div><div class="row-btns"><button type="button" class="btn primary ss-req">Send request ▶</button> <button type="button" class="btn ss-deploy">Server: publish next version</button> <button type="button" class="btn ss-clear">Clear cache</button></div>' +
+    '<div class="ss-state"></div><ol class="ss-log"></ol>';
+  const st = $('.ss-state', w), log = $('.ss-log', w);
+  const render = () => {
+    st.innerHTML = '<div class="tbl"><table class="t"><tbody><tr><td>Server has</td><td><b>v' + S.server + '</b></td></tr><tr><td>Cache has</td><td><b>' + (S.cache ? 'v' + S.cache : 'nothing') + '</b></td></tr><tr><td>Network</td><td><b>' + S.network + '</b></td></tr></tbody></table></div>';
+    log.innerHTML = S.log.map(l => '<li class="cf-' + l[0] + '">' + esc(l[1]) + '</li>').join('');
+  };
+  const request = () => {
+    const online = S.network === 'online';
+    let res, note = '';
+    const fromNet = () => { S.cache = S.server; return 'v' + S.server + ' from the network (and stored in the cache)'; };
+    switch (S.strategy) {
+      case 'cache-first':
+        if (S.cache) { res = 'v' + S.cache + ' from the cache'; if (S.cache < S.server) note = ' (stale: the network is never asked while a copy exists)'; }
+        else res = online ? fromNet() : null; break;
+      case 'network-first':
+        if (online) res = fromNet(); else res = S.cache ? 'v' + S.cache + ' from the cache (network failed)' : null; break;
+      case 'swr':
+        if (S.cache) { res = 'v' + S.cache + ' from the cache'; if (online) { note = S.cache < S.server ? '; refreshed the cache to v' + S.server + ' in the background for next time' : '; revalidated in the background'; S.cache = S.server; } else note = '; background refresh failed (offline)'; }
+        else res = online ? fromNet() : null; break;
+      case 'network-only':
+        res = online ? 'v' + S.server + ' from the network (nothing cached)' : null; break;
+      case 'cache-only':
+        res = S.cache ? 'v' + S.cache + ' from the cache' : null; break;
+    }
+    if (res) S.log.unshift([res.startsWith('v' + S.server) ? 'good' : 'warn', 'Got ' + res + note + '.']);
+    else S.log.unshift(['bad', S.strategy === 'cache-only' ? 'Nothing in the cache: the request fails (precache it at install).' : 'Network error: nothing in the cache to fall back on. A navigation would get the offline page.']);
+    S.log = S.log.slice(0, 8); render();
+  };
+  $('#' + sid + 's').addEventListener('change', e => { S.strategy = e.target.value; S.log.unshift(['warn', 'Strategy: ' + e.target.selectedOptions[0].text]); render(); });
+  $('#' + sid + 'n').addEventListener('change', e => { S.network = e.target.value; render(); });
+  $('.ss-req', w).addEventListener('click', request);
+  $('.ss-deploy', w).addEventListener('click', () => { S.server++; S.log.unshift(['warn', 'The server now serves v' + S.server + '.']); render(); });
+  $('.ss-clear', w).addEventListener('click', () => { S.cache = null; S.log.unshift(['warn', 'Cache cleared.']); render(); });
+  render();
+}
+
+const SW_LIFE_OPTS = ['The new one takes over at once', 'The new one waits; the old one keeps control', 'The install fails; the old one keeps control', 'No service worker controls the page'];
+const SW_LIFE = [
+  { c: ['// skipWaiting: false', '// you deploy a new sw.js; the customer has my-shop open in one tab and reloads it'], a: 1, why: 'Recorded: after the reload the new worker was still waiting. A reload does not activate it; closing every tab of the site does.' },
+  { c: ['// skipWaiting: true, clientsClaim: true', '// you deploy a new sw.js; the customer opens my-shop again'], a: 0, why: 'Recorded: the new worker was active on the next visit, with nothing waiting.' },
+  { c: ['// skipWaiting: false', '// a waiting worker exists; the customer closes every my-shop tab and opens it tomorrow'], a: 0, why: 'Recorded: with no tabs left on the old worker, the waiting one activated, and it controlled the next visit.' },
+  { c: ["// install: cache.addAll(['/offline.html', '/assets/app.css', '/assets/missing.css'])", '// missing.css returns 404'], a: 2, why: 'addAll rejects if any request fails, so waitUntil rejects and the install fails; the old version stays.' },
+  { c: ["navigator.serviceWorker.register('/sw.js')", '// the very first visit, before any reload'], a: 3, why: 'On the first visit the page loaded before a worker existed, so it is not controlled (unless the worker calls clients.claim()). Recorded: controlled after one reload.' },
+  { c: ['// skipWaiting: false; a new worker is waiting', "// the customer clicks your 'Update now' button, which posts { type: 'SKIP_WAITING' } to it"], a: 0, why: 'The waiting worker calls self.skipWaiting() when it receives the message, activates, and a controllerchange listener reloads the page onto it.' },
+  { c: ["register('/shop/sw.js')   // served without a Service-Worker-Allowed header", '// the customer opens the home page /'], a: 3, why: 'Only pages under /shop/: the home page / stays uncontrolled. Serving the script with Service-Worker-Allowed: / (as Serwist does) allows a wider scope.' }
+];
+function swLifecycleWidget(w) {
+  mcDrill(w, 'swlife', 'Service worker lifecycle', 'What happens? Several answers were recorded by deploying my-shop four times to the same browser profile.', SW_LIFE,
+    it => ({ ask: 'Result:', opts: SW_LIFE_OPTS.map(esc), a: it.a }));
+}
+
+const PWA_FACTS = [
+  ['Which browsers fire beforeinstallprompt for a custom install button?', ['Chromium-based browsers (Chrome, Edge, Samsung Internet)', 'All major browsers', 'Safari only', 'Firefox only'], 'It is non-standard; Safari and Firefox users install from the browser\u2019s own menus.'],
+  ['Since which iOS version can web apps added to the Home Screen receive Web Push?', ['iOS 16.4', 'iOS 12', 'iOS 18.4', 'Never'], 'iOS 18.4 added Declarative Web Push on top.'],
+  ['What did Chromium 159 need to report a page as installable?', ['A manifest with a name, an icon of at least 144 px and a standalone-type display', 'A service worker with a fetch handler', 'A 512 px maskable icon', 'An app store listing'], 'Recorded: no service worker was needed.'],
+  ['Which Lighthouse 13 category audits PWAs?', ['None: the PWA category was removed in Lighthouse 12', 'PWA', 'Best practices', 'Performance'], 'Use DevTools\u2019 Application panel and your own tests.'],
+  ['Where is Background Sync available?', ['Chromium browsers only', 'Every browser', 'Safari and Firefox', 'Only installed apps on iOS'], 'Always add an online-event fallback.'],
+  ['Where can Firefox users install web apps (version 143+)?', ['On Windows', 'On every desktop platform', 'Only on Linux', 'Nowhere'], 'macOS and Linux support may come later.'],
+  ['How must web-push 4 be imported?', ["import { sendNotification, setVapidDetails } from 'web-push'", "import webpush from 'web-push'", "require('web-push').default", "import * as webpush from 'web-push/default'"], 'Recorded: the default import fails in 4.0.'],
+  ['What does a 410 from the push service mean?', ['The subscription is gone: delete it', 'Retry later', 'The payload was too big', 'The VAPID key is wrong'], 'Recorded: WebPushError with statusCode 410.'],
+  ['Which Serwist package fits a Next.js 16 app built with Turbopack?', ['@serwist/turbopack', '@serwist/next without changes', 'next-pwa', 'workbox-webpack-plugin'], '@serwist/next is a webpack plugin (next build --webpack).'],
+  ['What happens when a push arrives but notification permission was not granted?', ['showNotification rejects and nothing is shown', 'A silent notification', 'The page opens', 'The subscription is created'], 'Recorded in Chromium.'],
+  ['Where does Next.js 16 serve app/manifest.ts?', ['/manifest.webmanifest, with the link tag added automatically', '/manifest.json', '/app/manifest.ts', 'It must be copied to public/'], 'Verified in the build.'],
+  ['What does Safari do to script-written storage of a site not visited for seven days of browser use?', ['It may delete it, except for Home Screen web apps', 'Nothing', 'It encrypts it', 'It moves it to iCloud'], 'Plan for cached data to disappear.']
+];
+function pwaFactsWidget(w) {
+  mcDrill(w, 'pwafacts', 'PWA facts (December 2026)', 'Browser support and tooling, as checked for this volume.', PWA_FACTS.map(f => ({ c: ['// ' + f[0]], o: f[1], why: f[2] })),
+    it => { const order = shuffle(it.o.map((_, i) => i)); return { opts: order.map(i => esc(it.o[i])), a: order.indexOf(0) }; });
+}
+
 const UT_BASE = "type User = {\n  id: number;\n  name: string;\n  email: string;\n  password: string;\n  role?: 'admin' | 'member';\n};\n\ndeclare function getUser(id: number): Promise<User>;\ndeclare function updateUser(id: number, data: Partial<User>): Promise<User>;";
 const UT = [
   ['Partial<User>', "{\n  id?: number;\n  name?: string;\n  email?: string;\n  password?: string;\n  role?: 'admin' | 'member';\n}", 'Every property becomes optional. Used for update forms and PATCH bodies.'],
@@ -8042,6 +8217,7 @@ route();
     ['book9.js', typeof BOOK9_LESSONS !== 'undefined'],
     ['book10.js', typeof BOOK10_LESSONS !== 'undefined'],
     ['book11.js', typeof BOOK11_LESSONS !== 'undefined'],
+    ['book12.js', typeof BOOK12_LESSONS !== 'undefined'],
     ['react-runtime.js', typeof REACT_RT !== 'undefined'],
     ['tw-runtime.js', typeof TW_RT !== 'undefined'],
     ['app.js', typeof BOOKS !== 'undefined']
