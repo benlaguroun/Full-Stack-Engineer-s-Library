@@ -912,6 +912,18 @@ article.lesson .unlock-vols { grid-template-columns: repeat(auto-fill, minmax(22
 .inj-ok { color: var(--ok); font-weight: 600; }
 .mc-opt code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; }
 
+/* ---------- Volume 10: authentication tools ---------- */
+.hl-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.hl-t td.hl-hex { font: 12px/1.45 var(--mono); overflow-wrap: anywhere; word-break: break-all; }
+.hl-notes { margin: 12px 0 0; padding-left: 20px; font-size: 14.5px; }
+.hl-notes li { margin: 6px 0; }
+.cf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; align-items: end; margin-bottom: 12px; }
+.cf-chks { display: flex; flex-direction: column; gap: 6px; }
+.cf-chk { display: flex; gap: 8px; align-items: center; font-size: 14.5px; cursor: pointer; }
+.cf-t td.cf-good { color: var(--ok); }
+.cf-t td.cf-bad { color: var(--bad); font-weight: 600; }
+.cf-t td.cf-warn { color: var(--warn); }
+
 </style>
 </head>
 <body>
@@ -5174,6 +5186,22 @@ const BOOK9_LESSONS = [
 ];
 </script>
 <script>
+/* book10.js */
+/* Volume 10: outline only. The lessons are in the full edition. */
+const BOOK10_LESSONS = [
+  { id: 'b10-l1', title: 'Why authentication is dangerous to build yourself', minutes: 22, summary: 'Authentication versus authorisation, what an attacker does with each mistake, the requirements a login system must meet, and choosing between better-auth, Auth.js, Clerk and the rest', locked: true },
+  { id: 'b10-l2', title: 'Passwords: hashing, salts and slow functions', minutes: 26, summary: 'Why passwords are hashed and never encrypted, salts, why fast hashes fail, scrypt (better-auth\u2019s default), Argon2id and bcrypt, constant-time checks, and password rules that help', locked: true },
+  { id: 'b10-l3', title: 'Sessions and cookies', minutes: 26, summary: 'How a session remembers a user across requests, what better-auth stores and sends, database sessions versus JWTs, every cookie attribute and prefix, remember me, and the cookie cache', locked: true },
+  { id: 'b10-l4', title: 'Attacks: CSRF, XSS, brute force and enumeration', minutes: 28, summary: 'How each classic attack on logins works and what stops it: CSRF (SameSite and the Origin check), XSS (escaping, HttpOnly, CSP), brute force (rate limits), account enumeration, session fixation and stale sessions after a reset', locked: true },
+  { id: 'b10-l5', title: 'Installing better-auth in the monorepo', minutes: 30, summary: 'A shared packages/auth: environment variables, the server config, connecting through the Prisma 7 adapter or a pg Pool (for Prisma 8), creating the four tables with the CLI, the Next.js route handler, the client, and linking users to my-shop', locked: true },
+  { id: 'b10-l6', title: 'Sign up, sign in and sign out', minutes: 30, summary: 'The authentication flows from the browser with authClient and from Server Actions with auth.api and nextCookies, validation, the real error codes, useSession, signing out, and refreshing Server Components', locked: true },
+  { id: 'b10-l7', title: 'Protecting pages, APIs and proxy.ts', minutes: 30, summary: 'Reading the session on the server, protecting layouts, pages, Route Handlers and Server Actions, ownership checks against IDOR, 401 versus 403, what proxy.ts should and should not do, and why every layer must check', locked: true },
+  { id: 'b10-l8', title: 'Roles and permissions', minutes: 30, summary: 'Roles with better-auth\u2019s admin plugin, custom permissions for my-shop (customer, staff, admin) with access control statements, checking permissions on the server, managing users, banning and impersonation', locked: true },
+  { id: 'b10-l9', title: 'Email verification, password reset and OAuth', minutes: 30, summary: 'Sending email from better-auth, requiring verified addresses, the password reset flow and its tokens, signing in with GitHub and Google (state, PKCE and callbacks), and linking accounts safely', locked: true },
+  { id: 'b10-l10', title: 'Sessions, hooks and the launch checklist', minutes: 30, summary: 'Listing and revoking sessions, signing out everywhere, cleaning up expired rows, hooks for audit logs and creating customer rows, a security checklist for launch, the mistakes that reach production, and a capstone', locked: true }
+];
+</script>
+<script>
 /* app.js */
 /* ============ Library data ============ */
 /* A volume's lessons come from src/bookN.js. Volumes without a file yet show their planned chapters. */
@@ -5225,10 +5253,10 @@ const BOOKS = [
     chips: ['pg 8.23', 'Prisma 7 & Prisma 8', 'Live pg editors'],
     plan: ['From your code to PostgreSQL', 'pg: Pool, Client and results', 'Parameters and SQL injection', 'Transactions, errors and advanced pg', 'Prisma 7 and Prisma 8: setup', 'Modelling my-shop in Prisma', 'Migrations and seeding', 'Reading data with Prisma', 'Writing data and transactions', 'packages/db in the monorepo'] },
   { n: 10, title: 'Authentication', tag: 'better-auth', tech: 'better-auth 1.7',
-    lead: 'Logins done properly: why home-made auth is dangerous, password hashing, sessions and cookies, CSRF and XSS, then better-auth from install to launch: schema, sign up and sign in, protecting pages, routes and proxy.ts, roles, email verification, password reset, OAuth and session management.',
-    outcomes: ['Explain sessions, cookies, CSRF and XSS', 'Set up better-auth with Prisma and Next.js', 'Protect pages, APIs and routes correctly', 'Add roles, OAuth and email flows', 'Pass a security checklist before launch'],
-    chips: ['better-auth 1.7', 'OWASP basics', 'OAuth 2.1'],
-    plan: ['Why authentication is dangerous to build yourself', 'Password hashing', 'Sessions, cookies, CSRF and XSS', 'Installing better-auth and its schema', 'Sign up, sign in, sign out and useSession', 'Protecting pages, APIs and proxy.ts', 'Roles and permissions', 'Email verification, password reset and OAuth', 'Sessions and the launch checklist'] },
+    lead: 'Logins done properly, with every behaviour recorded from better-auth 1.7.32. Why home-made auth is dangerous, how passwords are hashed (scrypt by default, Argon2id as an option), sessions and cookie flags, CSRF, XSS, brute force and enumeration, then better-auth in the monorepo with Prisma 7 or pg: sign-up and sign-in from the client and from Server Actions, protecting pages, actions and proxy.ts, roles and permissions with the admin plugin, email verification, password reset, GitHub and Google sign-in, session management, hooks and a launch checklist.',
+    outcomes: ['Explain hashing, sessions, cookie flags, CSRF and XSS', 'Set up better-auth in packages/auth with Prisma 7 or pg', 'Build sign-up, sign-in, reset and OAuth flows', 'Protect pages, Server Actions and APIs with ownership checks', 'Define roles and permissions for my-shop', 'Pass a security checklist before launch'],
+    chips: ['better-auth 1.7', 'Next.js 16 proxy.ts', 'OWASP basics'],
+    plan: ['Why authentication is dangerous to build yourself', 'Passwords: hashing, salts and slow functions', 'Sessions and cookies', 'Attacks: CSRF, XSS, brute force and enumeration', 'Installing better-auth in the monorepo', 'Sign up, sign in and sign out', 'Protecting pages, APIs and proxy.ts', 'Roles and permissions', 'Email verification, password reset and OAuth', 'Sessions, hooks and the launch checklist'] },
   { n: 11, title: 'Deployment', tag: 'Shipping to production', tech: 'CI/CD · Hosting',
     lead: 'From laptop to the world: build and runtime, environments, Vercel, Railway and your own server with Docker, Git workflows, GitHub Actions, preview deployments, DNS, TLS and CDNs, production environment variables, zero-downtime deploys, rollbacks, monitoring and launch checklists.',
     outcomes: ['Deploy a Next.js app three ways', 'Automate tests and deploys with GitHub Actions', 'Connect domains, DNS and HTTPS', 'Roll back safely and monitor production', 'Run performance and security checklists'],
@@ -5572,7 +5600,8 @@ const PRACTICE_TABS = [['play', 'Playground'], ['spec', 'Specificity'], ['box', 
   ['twplay', 'Tailwind playground'], ['twinspect', 'Class inspector'], ['twdrill', 'Name that utility'],
   ['turbograph', 'Task graph'], ['turbofilter', 'Filter explorer'], ['turbocache', 'Hit or miss?'], ['turbodrill', 'Turbo commands'],
   ['sqlplay', 'SQL playground'], ['joinviz', 'JOIN visualiser'], ['sqlpredict', 'Predict the result'], ['sqlplans', 'Which plan?'],
-  ['pgplay', 'pg playground'], ['injection', 'Injection lab'], ['prismatrans', 'Prisma 7 → 8'], ['pgerror', 'Error codes']];
+  ['pgplay', 'pg playground'], ['injection', 'Injection lab'], ['prismatrans', 'Prisma 7 → 8'], ['pgerror', 'Error codes'],
+  ['hashlab', 'Hashing lab'], ['cookieflags', 'Cookie flags'], ['authcodes', 'Auth responses'], ['authhole', 'Find the hole']];
 function viewPractice(tab) {
   tab = tab || 'play';
   app.innerHTML = '<div class="wrap" style="max-width:900px"><h1 style="font-size:40px">Practice room</h1>' +
@@ -5603,7 +5632,7 @@ function viewPractice(tab) {
     const x = TW_DRILL[Math.floor(Math.random() * TW_DRILL.length)];
     return { q: x[0], check: a => x[2].includes(a.trim().replace(/^\./, '')), ans: x[1], work: x[2].length > 1 ? 'Also accepted: ' + x[2].filter(c => c !== x[1]).join(', ') + '.' : 'Check it in the Class inspector tab.' };
   });
-  if (['eventloop', 'coerce', 'arrays', 'narrow', 'tserr', 'utility', 'rerender', 'hookdrill', 'renderdrill', 'routes', 'rscdrill', 'cachedrill', 'twinspect', 'turbograph', 'turbofilter', 'turbocache', 'joinviz', 'sqlpredict', 'sqlplans', 'injection', 'prismatrans', 'pgerror'].includes(tab)) { host.innerHTML = '<div class="widget" data-widget="' + tab + '"></div>'; initWidgets(host); return; }
+  if (['eventloop', 'coerce', 'arrays', 'narrow', 'tserr', 'utility', 'rerender', 'hookdrill', 'renderdrill', 'routes', 'rscdrill', 'cachedrill', 'twinspect', 'turbograph', 'turbofilter', 'turbocache', 'joinviz', 'sqlpredict', 'sqlplans', 'injection', 'prismatrans', 'pgerror', 'hashlab', 'cookieflags', 'authcodes', 'authhole'].includes(tab)) { host.innerHTML = '<div class="widget" data-widget="' + tab + '"></div>'; initWidgets(host); return; }
   if (tab === 'typeofdrill') drill(host, 'typeofdrill', 'What does typeof return?', 'Type the string typeof gives, for example number or object.', () => {
     const e = TYPEOF_DRILL[Math.floor(Math.random() * TYPEOF_DRILL.length)], r = new Function('return typeof (' + e + ')')();
     return { q: 'typeof ' + e, check: a => normAns(a) === r, ans: r, work: e === 'null' ? 'typeof null is "object": a bug from 1995 that can never be fixed without breaking the web.' : (/^\[|^\{|Date|Map|Math|JSON/.test(e) ? 'Arrays, plain objects and most built-ins are "object". Use Array.isArray() to detect arrays.' : 'typeof ' + e + ' → "' + r + '"') };
@@ -5686,6 +5715,10 @@ function initWidgets(root) {
     if (t === 'injection') injectionWidget(w);
     if (t === 'prismatrans') prismaTransWidget(w);
     if (t === 'pgerror') pgErrorWidget(w);
+    if (t === 'hashlab') hashLabWidget(w);
+    if (t === 'cookieflags') cookieFlagsWidget(w);
+    if (t === 'authcodes') authCodesWidget(w);
+    if (t === 'authhole') authHoleWidget(w);
   });
   // tabs of alternatives, synced across the page by key
   $$('.vtabs button[data-v]', root).forEach(b => b.addEventListener('click', () => { S.tab = b.dataset.v; Store.save(); syncTabs(root); }));
@@ -7613,6 +7646,134 @@ function pgErrorWidget(w) {
     });
 }
 
+/* GENERATED from parts/b10/codes.json: responses recorded with better-auth 1.7.32 (rate limiting enabled, admin plugin). */
+const AUTH_CODES = [{"q": "Sign up a new customer", "req": "POST /api/auth/sign-up/email", "a": "200 \u00b7 OK", "why": "The user, account and session rows are created and the session cookie is set (autoSignIn)."}, {"q": "Sign up again with the same email", "req": "POST /api/auth/sign-up/email", "a": "422 \u00b7 USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL", "why": "With default settings sign-up reveals that the email exists. With requireEmailVerification: true it answers 200 instead."}, {"q": "Sign up with the password \"short\"", "req": "POST /api/auth/sign-up/email", "a": "400 \u00b7 PASSWORD_TOO_SHORT", "why": "The default minimum is 8 characters."}, {"q": "Sign up with a 200-character password", "req": "POST /api/auth/sign-up/email", "a": "400 \u00b7 PASSWORD_TOO_LONG", "why": "The default maximum is 128 characters, which stops attackers sending huge passwords to burn CPU."}, {"q": "Sign up with \"not-an-email\" as the email", "req": "POST /api/auth/sign-up/email", "a": "400 \u00b7 VALIDATION_ERROR", "why": "The request body is validated before anything else."}, {"q": "Sign in with the wrong password", "req": "POST /api/auth/sign-in/email", "a": "401 \u00b7 INVALID_EMAIL_OR_PASSWORD", "why": "One message for every sign-in failure."}, {"q": "Sign in with an email nobody registered", "req": "POST /api/auth/sign-in/email", "a": "401 \u00b7 INVALID_EMAIL_OR_PASSWORD", "why": "Exactly the same answer (and timing) as a wrong password, so emails cannot be tested."}, {"q": "Sign in correctly, from evil.example", "req": "POST /api/auth/sign-in/email", "a": "403 \u00b7 INVALID_ORIGIN", "why": "The Origin check: only baseURL and trustedOrigins may call the auth routes."}, {"q": "A 4th wrong password from the same IP within 10 seconds", "req": "POST /api/auth/sign-in/email", "a": "429 \u00b7 Too many requests (no code)", "why": "Sign-in allows 3 requests per 10 seconds per IP (rate limiting on, as in production). The response has an X-Retry-After header."}, {"q": "Get the session with no cookie", "req": "GET /api/auth/get-session", "a": "200 \u00b7 returns null (no session)", "why": "get-session answers 200 with null: there is simply no session."}, {"q": "Get the session with a valid cookie", "req": "GET /api/auth/get-session", "a": "200 \u00b7 returns the session", "why": "The signed token is found and not expired, so the session and user are returned."}, {"q": "Get the session with a tampered cookie", "req": "GET /api/auth/get-session", "a": "200 \u00b7 returns null (no session)", "why": "The cookie signature does not match BETTER_AUTH_SECRET, so it is rejected without a database lookup."}, {"q": "Call admin/list-users as a normal customer", "req": "GET /api/auth/admin/list-users", "a": "403 \u00b7 YOU_ARE_NOT_ALLOWED_TO_LIST_USERS", "why": "Signed in but not allowed: 403 with a specific code."}, {"q": "Call admin/list-users with no cookie", "req": "GET /api/auth/admin/list-users", "a": "401 \u00b7 Unauthorized (no code)", "why": "Not signed in: 401."}, {"q": "Request a password reset for an unknown email", "req": "POST /api/auth/request-password-reset", "a": "200 \u00b7 \"If this email exists\u2026\"", "why": "The same message as for a real account, and no email is sent."}, {"q": "Request a password reset for Amina", "req": "POST /api/auth/request-password-reset", "a": "200 \u00b7 \"If this email exists\u2026\"", "why": "The email function is called with a one-hour, single-use link."}, {"q": "Use the reset token", "req": "POST /api/auth/reset-password", "a": "200 \u00b7 OK", "why": "The password is changed and the token is deleted."}, {"q": "Use the same reset token a second time", "req": "POST /api/auth/reset-password", "a": "400 \u00b7 INVALID_TOKEN", "why": "Reset tokens work once."}, {"q": "Use the old session after the reset", "req": "GET /api/auth/get-session", "a": "200 \u00b7 returns the session", "why": "By default a reset does not revoke existing sessions. Set revokeSessionsOnPasswordReset: true."}, {"q": "Sign in as a banned user", "req": "POST /api/auth/sign-in/email", "a": "403 \u00b7 BANNED_USER", "why": "The admin plugin refuses banned users (and banning deleted their sessions)."}, {"q": "Sign out with no cookie", "req": "POST /api/auth/sign-out", "a": "200 \u00b7 { success: true }", "why": "Signing out without a session still succeeds: there is nothing to delete."}];
+
+/* ---------- Volume 10 tools: password hashing lab, cookie flags explorer, auth responses drill, find the hole ---------- */
+const hexOf = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+async function sha256Hex(text) { return hexOf(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))); }
+async function pbkdf2Hex(text, saltBytes, iterations) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(text), 'PBKDF2', false, ['deriveBits']);
+  return hexOf(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: saltBytes, iterations }, key, 256));
+}
+function fmtDuration(sec) {
+  if (sec < 1) return Math.max(1, Math.round(sec * 1000)) + ' ms';
+  if (sec < 120) return sec.toFixed(sec < 10 ? 1 : 0) + ' seconds';
+  if (sec < 7200) return Math.round(sec / 60) + ' minutes';
+  if (sec < 172800) return Math.round(sec / 3600) + ' hours';
+  if (sec < 63072000) return Math.round(sec / 86400) + ' days';
+  return Math.round(sec / 31536000).toLocaleString('en') + ' years';
+}
+function hashLabWidget(w) {
+  const sid = uid('hl');
+  w.innerHTML = '<h4>Password hashing lab</h4><p class="hint">Runs in your browser with the Web Crypto API. Compare a fast hash (SHA-256) with a slow, salted one (PBKDF2-SHA256, the password hash browsers provide). Nothing you type leaves this page.</p>' +
+    '<div class="hl-row"><label class="field-in" for="' + sid + '-p"><span>Password</span><input id="' + sid + '-p" type="text" value="sunshine2026" spellcheck="false" autocomplete="off"></label>' +
+    '<label class="field-in" for="' + sid + '-i"><span>PBKDF2 iterations</span><select id="' + sid + '-i"><option value="1000">1,000 (far too few)</option><option value="100000">100,000</option><option value="600000" selected>600,000 (OWASP 2023 minimum)</option><option value="1200000">1,200,000</option></select></label></div>' +
+    '<div class="row-btns"><button type="button" class="btn primary hl-run">Hash it ▶</button></div><div class="hl-out" aria-live="polite"></div>';
+  const out = $('.hl-out', w), btn = $('.hl-run', w);
+  if (!(window.crypto && crypto.subtle)) { out.innerHTML = '<div class="sql-err">This browser does not offer the Web Crypto API here (it needs HTTPS or a local file).</div>'; btn.disabled = true; return; }
+  btn.addEventListener('click', async () => {
+    btn.disabled = true; out.innerHTML = '<p class="sql-note">Hashing…</p>';
+    const pw = $('#' + sid + '-p').value, it = +$('#' + sid + '-i').value;
+    try {
+      const s1 = await sha256Hex(pw), s2 = await sha256Hex(pw);
+      const saltA = crypto.getRandomValues(new Uint8Array(16)), saltB = crypto.getRandomValues(new Uint8Array(16));
+      let t = performance.now(); const p1 = await pbkdf2Hex(pw, saltA, it); const ms1 = performance.now() - t;
+      t = performance.now(); const p2 = await pbkdf2Hex(pw, saltB, it); const ms2 = performance.now() - t;
+      // fast-hash speed on this device
+      const n = 3000; t = performance.now(); for (let i = 0; i < n; i++) await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw + i)); const shaRate = n / ((performance.now() - t) / 1000);
+      const pbRate = 1000 / ((ms1 + ms2) / 2);
+      const list = 10_000_000;
+      out.innerHTML =
+        '<div class="tbl"><table class="t hl-t"><thead><tr><th>Method</th><th>Output (hex)</th><th>Time</th></tr></thead><tbody>' +
+        '<tr><td>SHA-256, try 1</td><td class="hl-hex">' + s1 + '</td><td>&lt; 1 ms</td></tr>' +
+        '<tr><td>SHA-256, try 2</td><td class="hl-hex">' + s2 + '</td><td>&lt; 1 ms</td></tr>' +
+        '<tr><td>PBKDF2, salt ' + hexOf(saltA).slice(0, 8) + '…</td><td class="hl-hex">' + p1 + '</td><td>' + Math.round(ms1) + ' ms</td></tr>' +
+        '<tr><td>PBKDF2, salt ' + hexOf(saltB).slice(0, 8) + '…</td><td class="hl-hex">' + p2 + '</td><td>' + Math.round(ms2) + ' ms</td></tr></tbody></table></div>' +
+        '<ul class="hl-notes"><li><b>Same input, same SHA-256:</b> ' + (s1 === s2 ? 'identical' : 'different') + '. Without a salt, everyone with this password has this hash, and a precomputed table finds it instantly.</li>' +
+        '<li><b>Same input, different salts:</b> the two PBKDF2 outputs are ' + (p1 === p2 ? 'identical' : 'completely different') + '. Each user must be attacked separately.</li>' +
+        '<li><b>Guesses per second on this device:</b> SHA-256 about ' + Math.round(shaRate).toLocaleString('en') + '; PBKDF2 with ' + it.toLocaleString('en') + ' iterations about ' + pbRate.toFixed(pbRate < 10 ? 1 : 0) + '.</li>' +
+        '<li><b>Trying a 10-million-word list against one account here:</b> SHA-256 ' + fmtDuration(list / shaRate) + '; PBKDF2 ' + fmtDuration(list / pbRate) + '. Attackers use GPUs that are many times faster at SHA-256; memory-hard functions such as scrypt (better-auth\u2019s default) and Argon2id narrow that advantage.</li></ul>';
+    } catch (e) { out.innerHTML = '<div class="sql-err">' + esc(e.message) + '</div>'; }
+    btn.disabled = false;
+  });
+}
+
+/* Cookie flags explorer: browser rules (RFC 6265bis, cookie prefixes, SameSite) applied to my-shop's session cookie. */
+function cookieFlagsWidget(w) {
+  const sid = uid('cf');
+  const chk = (k, label, on) => '<label class="cf-chk"><input type="checkbox" data-k="' + k + '"' + (on ? ' checked' : '') + '> ' + label + '</label>';
+  const sel = (k, label, opts, v) => '<label class="field-in" for="' + sid + k + '"><span>' + label + '</span><select id="' + sid + k + '" data-k="' + k + '">' + opts.map(o => '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>';
+  w.innerHTML = '<h4>Cookie flags explorer</h4><p class="hint">Change the attributes of my-shop\u2019s session cookie and see what the browser does with it, and which attacks still work.</p>' +
+    '<div class="cf-grid"><div class="cf-chks">' + chk('httpOnly', 'HttpOnly', true) + chk('secure', 'Secure', true) + chk('https', 'Site served over HTTPS', true) + '</div>' +
+    sel('sameSite', 'SameSite', [['Strict', 'Strict'], ['Lax', 'Lax'], ['None', 'None']], 'Lax') +
+    sel('age', 'Lifetime', [['7d', 'Max-Age=604800 (7 days)'], ['session', 'none (browser session)']], '7d') +
+    sel('prefix', 'Name prefix', [['', 'none'], ['__Secure-', '__Secure-'], ['__Host-', '__Host-']], '__Secure-') +
+    sel('domain', 'Domain', [['', 'not set (this host only)'], ['.myshop.example', 'Domain=.myshop.example']], '') + '</div>' +
+    '<div class="cf-out" aria-live="polite"></div>';
+  const out = $('.cf-out', w);
+  const calc = () => {
+    const v = {}; $$('[data-k]', w).forEach(el => { v[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; });
+    const name = v.prefix + 'better-auth.session_token';
+    const header = 'Set-Cookie: ' + name + '=RI4sTF3u….K2KXb4zt…' + (v.domain ? '; Domain=' + v.domain : '') + (v.age === '7d' ? '; Max-Age=604800' : '') + '; Path=/' + (v.httpOnly ? '; HttpOnly' : '') + (v.secure ? '; Secure' : '') + '; SameSite=' + v.sameSite;
+    const reject = [];
+    if (v.secure && !v.https) reject.push('A page served over plain HTTP may not set a Secure cookie (localhost is the only exception).');
+    if (v.sameSite === 'None' && !v.secure) reject.push('SameSite=None requires Secure.');
+    if (v.prefix === '__Secure-' && !v.secure) reject.push('The __Secure- prefix requires Secure (and an HTTPS page).');
+    if (v.prefix === '__Host-' && (!v.secure || v.domain)) reject.push('The __Host- prefix requires Secure, Path=/ and no Domain.');
+    let html = C(header, { lang: 'text' });
+    if (reject.length) {
+      out.innerHTML = html + '<div class="sql-err"><b>The browser refuses this cookie.</b> ' + esc(reject.join(' ')) + ' Nobody can sign in.</div>';
+      initWidgets(out); return;
+    }
+    const rows = [
+      ['An injected script runs document.cookie', v.httpOnly ? ['good', 'Cannot read it: HttpOnly'] : ['bad', 'Reads the token and sends it away: every visitor\u2019s session can be stolen']],
+      ['Someone on the same café Wi-Fi watches traffic', !v.https ? ['bad', 'The whole site is unencrypted: the cookie travels in plain text'] : v.secure ? ['good', 'Only sent over HTTPS, encrypted'] : ['bad', 'Sent in plain text on any http:// request to the site, e.g. an old link before the HTTPS redirect']],
+      ['evil.example auto-submits a POST form to my-shop', v.sameSite === 'None' ? ['bad', 'Cookie attached: CSRF works unless the server checks the Origin'] : ['good', 'Cookie not attached to cross-site POSTs']],
+      ['evil.example calls my-shop with fetch() or an iframe', v.sameSite === 'None' ? ['bad', 'Cookie attached to cross-site requests'] : ['good', 'Cookie not attached']],
+      ['The user clicks a link to my-shop in an email', v.sameSite === 'Strict' ? ['warn', 'Not sent on this first request: the user looks signed out until they click again'] : ['good', 'Sent: the user arrives signed in']],
+      ['The user closes the browser and returns tomorrow', v.age === '7d' ? ['good', 'Still signed in (until the server-side expiry)'] : ['warn', 'Signed out (most browsers drop session cookies; some restore them)']],
+      ['blog.myshop.example (another app, maybe compromised) receives it', v.domain ? ['bad', 'Sent to every subdomain: any of them can read and misuse it'] : ['good', 'Host-only: sent to myshop.example only']]
+    ];
+    html += '<div class="tbl"><table class="t cf-t"><thead><tr><th>Situation</th><th>Result</th></tr></thead><tbody>' +
+      rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td class="cf-' + r[1][0] + '">' + esc(r[1][1]) + '</td></tr>').join('') + '</tbody></table></div>';
+    const bad = rows.filter(r => r[1][0] === 'bad').length;
+    html += '<p class="sql-note">' + (bad ? bad + ' attack' + (bad > 1 ? 's' : '') + ' still possible.' : 'All attacks blocked. better-auth\u2019s production defaults: __Secure- prefix, HttpOnly, Secure, SameSite=Lax, Max-Age 7 days, no Domain.') + '</p>';
+    out.innerHTML = html; initWidgets(out);
+  };
+  $$('[data-k]', w).forEach(el => el.addEventListener('change', calc)); calc();
+}
+
+function authCodesWidget(w) {
+  const pool = [...new Set(AUTH_CODES.map(x => x.a))];
+  mcDrill(w, 'authcodes', 'What does better-auth answer?', 'Each request was sent to better-auth 1.7.32 (rate limiting on, admin plugin) and the real response recorded. Pick the status and code it returned.',
+    AUTH_CODES.map(it => Object.assign({ c: ['// ' + it.q, it.req] }, it)),
+    it => { const opts = shuffle([it.a].concat(shuffle(pool.filter(p => p !== it.a)).slice(0, 3))); return { ask: 'Response:', opts: opts.map(esc), a: opts.indexOf(it.a) }; });
+}
+
+const HOLE_CATS = ['No problem', 'No session check', 'No ownership check (IDOR)', 'Trusts data from the client', 'Token readable by JavaScript', 'Reveals whether an account exists', 'Open redirect', 'Relies only on proxy.ts', 'Changes data on a GET request'];
+const HOLE_DRILL = [
+  { a: 2, c: ['// app/api/orders/[id]/route.ts', 'export async function GET(req: Request, { params }) {', '  const session = await auth.api.getSession({ headers: req.headers });', "  if (!session) return Response.json({ error: 'Unauthorized' }, { status: 401 });", '  const { id } = await params;', '  return Response.json(await db.order.findUnique({ where: { id: Number(id) } }));', '}'], why: 'Signed in, yes, but any customer can read any order by changing the id. Put the owner in the query: where: { id, customer: { userId: session.user.id } }.' },
+  { a: 1, c: ["'use server';", 'export async function deleteProduct(id: number) {', '  await db.product.delete({ where: { id } });', "  revalidatePath('/admin/products');", '}'], why: 'Server Actions are public endpoints. Anyone who finds the action can call it, whatever the UI shows. Check the session and the permission inside.' },
+  { a: 3, c: ['// app/api/users/role/route.ts', 'export async function POST(req: Request) {', '  const session = await auth.api.getSession({ headers: req.headers });', '  if (!session) return new Response(null, { status: 401 });', '  const body = await req.json();', '  await db.user.update({ where: { id: body.userId }, data: { role: body.role } });', '}'], why: 'Any signed-in user can make anyone (including themselves) an admin. Roles change only through a permission-checked admin API such as setRole.' },
+  { a: 4, c: ['const { data } = await authClient.signIn.email({ email, password });', "localStorage.setItem('token', data!.token);", '// later: fetch(url, { headers: { Authorization: localStorage.token } })'], why: 'Any script on the page (an XSS) can read localStorage and steal the token. Keep the session in the HttpOnly cookie better-auth sets.' },
+  { a: 5, c: ["'use server';", 'export async function signIn(formData: FormData) {', "  const user = await db.user.findUnique({ where: { email: String(formData.get('email')) } });", "  if (!user) return { error: 'No account with that email' };", '  // …check the password'], why: 'Attackers can test which emails have accounts. Use better-auth\u2019s sign-in, which answers 401 INVALID_EMAIL_OR_PASSWORD in both cases.' },
+  { a: 6, c: ["'use server';", 'export async function signInAction(formData: FormData) {', '  await auth.api.signInEmail({ body: { email, password } });', "  redirect(String(formData.get('callbackUrl')));", '}'], why: 'A crafted sign-in link can send the victim to any site after a genuine sign-in. Only redirect to paths that start with "/" (and not "//").' },
+  { a: 7, c: ['// proxy.ts: if (!getSessionCookie(request)) redirect to /sign-in', "// matcher: ['/admin/:path*']", '', '// app/admin/users/page.tsx', 'export default async function Users() {', '  const users = await db.user.findMany();', '  return <UsersTable users={users} />;', '}'], why: 'getSessionCookie only checks that some cookie exists (a forged one passes), and it checks nothing about the role. The page must call requireSession / requirePermission itself.' },
+  { a: 8, c: ['// app/api/cart/clear/route.ts', 'export async function GET(req: Request) {', '  const session = await auth.api.getSession({ headers: req.headers });', '  if (!session) return new Response(null, { status: 401 });', '  await clearCart(session.user.id);', "  return Response.redirect(new URL('/cart', req.url));", '}'], why: 'SameSite=Lax sends cookies on top-level GET navigations, so a link or image on another site can empty the cart. Use POST (a form or Server Action) for changes.' },
+  { a: 0, c: ['export default async function OrderPage({ params }) {', '  const { user } = await requireSession();', '  const { id } = await params;', '  const order = await getOrderForUser(Number(id), user.id);   // owner in the WHERE clause', '  if (!order) notFound();', '  return <OrderDetails order={order} />;', '}'], why: 'Session checked on the server, ownership in the query, and another user\u2019s order looks like a 404.' },
+  { a: 0, c: ["'use server';", 'export async function deleteProduct(id: number) {', "  await requirePermission({ product: ['delete'] });", '  await removeProduct(id);', "  revalidatePath('/admin/products');", '}'], why: 'The action checks the permission itself, on the server.' },
+  { a: 3, c: ["'use server';", 'export async function addToOrder(formData: FormData) {', '  const { user } = await requireSession();', '  await db.orderItem.create({ data: {', "    orderId: await openOrderFor(user.id), productId: Number(formData.get('productId')),", "    quantity: 1, unitPriceCents: Number(formData.get('price')),", '  } });', '}'], why: 'The price comes from the form, so a customer can buy anything for 1 cent. Read the price from the products table on the server.' },
+  { a: 3, c: ['// app/api/account/route.ts', 'export async function GET(req: Request) {', "  const userId = req.headers.get('x-user-id');   // set by our proxy.ts", '  return Response.json(await getAccount(userId!));', '}'], why: 'Anyone can send an x-user-id header. Read the user from auth.api.getSession at the point where you decide.' },
+  { a: 4, c: ['// after signing in on the client', "document.cookie = 'session=' + data.token + '; path=/; max-age=604800';"], why: 'A cookie set from JavaScript cannot be HttpOnly, so scripts can read it. Let the server set the session cookie (better-auth does).' },
+  { a: 5, c: ["'use server';", 'export async function forgotPassword(formData: FormData) {', "  const email = String(formData.get('email'));", '  const user = await db.user.findUnique({ where: { email } });', "  if (!user) return { error: 'We could not find that email' };", "  await auth.api.requestPasswordReset({ body: { email, redirectTo: '/reset-password' } });", "  return { ok: 'Check your inbox' };", '}'], why: 'The extra lookup undoes better-auth\u2019s identical answers. Always say "If an account exists, we sent a link".' },
+  { a: 0, c: ["// proxy.ts: fast redirect when there is no session cookie", "export const config = { matcher: ['/account/:path*'] };", '', '// app/account/layout.tsx and every account page:', "const { user } = await requireSession('/account');"], why: 'proxy.ts for a quick redirect, and the real check in the layout and pages: defence in depth.' }
+];
+function authHoleWidget(w) {
+  mcDrill(w, 'authhole', 'Find the security hole', 'Read the code and name the problem, or choose "No problem". Each case is a mistake that has reached real production apps.', HOLE_DRILL,
+    it => ({ opts: HOLE_CATS.map(esc), a: it.a }));
+}
+
 const UT_BASE = "type User = {\n  id: number;\n  name: string;\n  email: string;\n  password: string;\n  role?: 'admin' | 'member';\n};\n\ndeclare function getUser(id: number): Promise<User>;\ndeclare function updateUser(id: number, data: Partial<User>): Promise<User>;";
 const UT = [
   ['Partial<User>', "{\n  id?: number;\n  name?: string;\n  email?: string;\n  password?: string;\n  role?: 'admin' | 'member';\n}", 'Every property becomes optional. Used for update forms and PATCH bodies.'],
@@ -7726,6 +7887,7 @@ route();
     ['book7.js', typeof BOOK7_LESSONS !== 'undefined'],
     ['book8.js', typeof BOOK8_LESSONS !== 'undefined'],
     ['book9.js', typeof BOOK9_LESSONS !== 'undefined'],
+    ['book10.js', typeof BOOK10_LESSONS !== 'undefined'],
     ['react-runtime.js', typeof REACT_RT !== 'undefined'],
     ['tw-runtime.js', typeof TW_RT !== 'undefined'],
     ['app.js', typeof BOOKS !== 'undefined']
