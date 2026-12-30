@@ -863,6 +863,41 @@ article.lesson .unlock-vols { grid-template-columns: repeat(auto-fill, minmax(22
 .chip-note { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(229, 167, 63, .25); color: #8A5A0B; }
 :root[data-theme="dark"] .tg-task.miss em, :root[data-theme="dark"] .chip-note { color: #F2C97D; }
 
+/* ---- Volume 8: SQL editors, results, JOIN visualiser ---- */
+.sqlbox { min-width: 0; }
+.sql-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; justify-content: space-between; margin-bottom: 8px; }
+.sql-label { font: 600 12px var(--mono); color: var(--muted); letter-spacing: .02em; }
+.sql-btns { display: flex; gap: 8px; }
+.sql-btns .btn { padding: 6px 14px; }
+.sql-in { display: block; width: 100%; box-sizing: border-box; resize: vertical; background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: 13.5px/1.55 var(--mono); tab-size: 2; white-space: pre; overflow-x: auto; }
+.sql-in:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sql-out { margin-top: 10px; min-width: 0; }
+.sql-tbl { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 9px; }
+.sql-tbl table { border-collapse: collapse; width: 100%; font: 13px/1.45 var(--mono); }
+.sql-tbl th { text-align: left; background: var(--surface); font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.sql-tbl td { padding: 5px 10px; border-bottom: 1px solid var(--line); vertical-align: top; max-width: 46ch; overflow-wrap: anywhere; }
+.sql-tbl tr:last-child td { border-bottom: 0; }
+.sql-tbl td.null, .jv-t td.null { color: var(--muted); font-style: italic; }
+.sql-count { font: 12.5px var(--mono); color: var(--muted); margin: 6px 0 0; }
+.sql-plan { background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 10px 12px; font: 12.5px/1.5 var(--mono); overflow-x: auto; max-width: 100%; white-space: pre; margin: 0; }
+.sql-err { background: var(--bad-soft); border: 1px solid var(--bad); color: var(--ink); border-radius: 9px; padding: 9px 12px; font: 13px/1.5 var(--mono); overflow-wrap: anywhere; }
+.sql-ok { font: 13px var(--mono); color: var(--ok); margin: 0; }
+.sql-note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.sql-schema-box { margin: 8px 0; }
+.sql-schema-box .sql-plan { max-height: 340px; overflow: auto; }
+.sqlplay .nx-chips { margin: 4px 0 10px; }
+.jv-tabs { margin: 6px 0 12px; }
+.jv-src { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 12px; }
+.jv-op { font: 12px var(--mono); color: var(--muted); }
+.jv-t { border-collapse: collapse; font: 13px var(--mono); }
+.jv-t th, .jv-t td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
+.jv-t th { background: var(--surface); }
+.jv-res { margin-top: 10px; width: 100%; max-width: 520px; }
+.jv-res tr.jv-match td { background: var(--ok-soft); }
+.jv-res tr.jv-left td, .jv-res tr.jv-right td { background: rgba(229, 167, 63, .14); }
+.jv-out { overflow-x: auto; min-width: 0; }
+@media (max-width: 420px) { .jv-t th, .jv-t td { padding: 3px 6px; font-size: 12px; } .sql-btns .btn { padding: 6px 10px; } }
+
 </style>
 </head>
 <body>
@@ -1257,10 +1292,45 @@ const D = (() => {
     return 'data:image/svg+xml,' + encodeURIComponent(svg);
   }
 
-  return { topo, seq, flow, fields, tree, code, tabs, play, highlight, esc, icon, wrap, ph };
+
+  /* ---- SQL result table, shared by the lesson editors and the practice room ----
+     r: { results: [{ fields, rows, affected, more }] } or { error: { message, detail, hint } } */
+  function sqlResult(r) {
+    if (!r) return '';
+    if (r.error) return '<div class="sql-err"><b>ERROR:</b> ' + esc(r.error.message) +
+      (r.error.detail ? '<div><b>DETAIL:</b> ' + esc(r.error.detail) + '</div>' : '') + (r.error.hint ? '<div><b>HINT:</b> ' + esc(r.error.hint) + '</div>' : '') + '</div>';
+    const shown = r.results.filter(x => x.fields.length);
+    if (!shown.length) { const n = r.results.reduce((a, x) => a + (x.affected || 0), 0); return '<p class="sql-ok">Done: ' + r.results.length + ' statement' + (r.results.length > 1 ? 's' : '') + ', ' + n + ' row' + (n === 1 ? '' : 's') + ' affected.</p>'; }
+    return shown.map(x => {
+      const plan = x.fields.length === 1 && x.fields[0] === 'QUERY PLAN';
+      if (plan) return '<pre class="sql-plan">' + esc(x.rows.map(rw => rw[0]).join('\n')) + '</pre>';
+      const total = x.rows.length + (x.more || 0);
+      return '<div class="sql-tbl"><table><thead><tr>' + x.fields.map(f => '<th>' + esc(f) + '</th>').join('') + '</tr></thead><tbody>' +
+        x.rows.map(rw => '<tr>' + rw.map(v => v === null ? '<td class="null">NULL</td>' : '<td>' + esc(v) + '</td>').join('') + '</tr>').join('') +
+        '</tbody></table></div><p class="sql-count">(' + total + ' row' + (total === 1 ? '' : 's') + (x.more ? ', first ' + x.rows.length + ' shown' : '') + ')</p>';
+    }).join('');
+  }
+
+  /* ---- SQL editor: Q(key, sql, { seed, title }) ----
+     Runs on real PostgreSQL 19 in the browser (pg-runtime.js, loaded on first Run). Shows the result
+     recorded with the same engine (B8_Q, generated by parts/b8/gen.mjs) until the reader runs it. */
+  function sqlbox(key, sql, o) {
+    o = o || {};
+    const rec = (typeof B8_Q !== 'undefined' && B8_Q[key]) || null;
+    const lines = sql.split('\n').length;
+    const seedNote = { big: 'my-shop + 200,000 orders', none: 'an empty database' }[o.seed] || 'the my-shop database';
+    return '<div class="widget sqlbox" data-widget="sql" data-seed="' + (o.seed || 'shop') + '">' +
+      '<div class="sql-bar"><span class="sql-label">SQL · PostgreSQL 19 · ' + seedNote + '</span><span class="sql-btns">' +
+      '<button type="button" class="btn sql-reset" title="Restore the original query">Reset</button><button type="button" class="btn primary sql-run">Run ▶</button></span></div>' +
+      '<textarea class="sql-in" spellcheck="false" autocapitalize="off" autocomplete="off" rows="' + Math.min(Math.max(lines, 2), 22) + '" aria-label="SQL query">' + esc(sql) + '</textarea>' +
+      '<textarea hidden class="sql-orig">' + esc(sql) + '</textarea>' +
+      '<div class="sql-out" aria-live="polite">' + (rec ? sqlResult(rec) + '<p class="sql-note">Result recorded with PostgreSQL 19. Edit the query and press Run (Ctrl+Enter) to run it live.</p>' : '<p class="sql-note">Press Run (Ctrl+Enter) to run this on PostgreSQL 19.</p>') + '</div></div>';
+  }
+
+  return { topo, seq, flow, fields, tree, code, tabs, play, highlight, esc, icon, wrap, ph, sqlResult, sqlbox };
 })();
 /* Short aliases used inside lesson bodies */
-const C = D.code, T = D.tabs, P = D.play, PH = D.ph;
+const C = D.code, T = D.tabs, P = D.play, PH = D.ph, Q = D.sqlbox;
 
 </script>
 <script>
@@ -5040,6 +5110,22 @@ const BOOK7_LESSONS = [
 ];
 </script>
 <script>
+/* book8.js */
+/* Volume 8: outline only. The lessons are in the full edition. */
+const BOOK8_LESSONS = [
+  { id: 'b8-l1', title: 'Relational thinking and ACID', minutes: 26, summary: 'What a database server does, tables, rows, keys and relationships, why data is stored once, why PostgreSQL, and the four ACID guarantees that make it trustworthy', locked: true },
+  { id: 'b8-l2', title: 'Data types and creating tables', minutes: 28, summary: 'Choosing types (text, integers, numeric, timestamps with time zone, booleans, UUIDs, arrays, JSONB), identity columns, CREATE TABLE with defaults and constraints, and changing tables with ALTER', locked: true },
+  { id: 'b8-l3', title: 'INSERT, UPDATE, DELETE and SELECT', minutes: 30, summary: 'Adding rows with INSERT and RETURNING, upserts with ON CONFLICT, safe UPDATE and DELETE, and SELECT in depth: WHERE, ORDER BY, LIMIT, LIKE, IN, BETWEEN, CASE, COALESCE and the order clauses run in', locked: true },
+  { id: 'b8-l4', title: 'JOINs and aggregation', minutes: 30, summary: 'INNER, LEFT, RIGHT, FULL and self joins, joining many tables, conditions in ON versus WHERE, aggregate functions, GROUP BY, HAVING, FILTER and the GROUP BY mistakes everyone makes', locked: true },
+  { id: 'b8-l5', title: 'Subqueries, CTEs and window functions', minutes: 30, summary: 'Subqueries in WHERE and FROM, EXISTS, readable queries with WITH, recursive CTEs for trees, and window functions for rankings, running totals and comparisons without losing rows', locked: true },
+  { id: 'b8-l6', title: 'Indexes and EXPLAIN ANALYZE', minutes: 30, summary: 'How B-tree indexes work, reading query plans with EXPLAIN ANALYZE, sequential, index and bitmap scans, selectivity, composite and partial indexes, indexing foreign keys, and the cost of every index', locked: true },
+  { id: 'b8-l7', title: 'Transactions, locking and constraints', minutes: 30, summary: 'BEGIN, COMMIT and ROLLBACK, savepoints, what happens when two sessions touch the same row, row locks with FOR UPDATE, isolation levels, deadlocks, and constraints as the last line of defence', locked: true },
+  { id: 'b8-l8', title: 'JSONB and full-text search', minutes: 28, summary: 'Flexible attributes in JSONB, the -> and ->> operators, containment with @>, updating documents, GIN indexes, when to use JSONB and when not to, arrays, and PostgreSQL\u2019s built-in full-text search with ranking', locked: true },
+  { id: 'b8-l9', title: 'psql, roles, backup and restore', minutes: 26, summary: 'Connecting with psql and connection strings, the backslash commands you will use daily, databases and schemas, roles and least-privilege app users, and backing up and restoring with pg_dump and pg_restore', locked: true },
+  { id: 'b8-l10', title: 'Postgres.app, .env and the daily loop', minutes: 28, summary: 'Running PostgreSQL on your Mac with Postgres.app (or Docker on any OS), one database per project, DATABASE_URL in .env files, how Next.js loads them in a monorepo, hosted PostgreSQL, connection pooling, dev/prod parity and the daily routine', locked: true }
+];
+</script>
+<script>
 /* app.js */
 /* ============ Library data ============ */
 /* A volume's lessons come from src/bookN.js. Volumes without a file yet show their planned chapters. */
@@ -5081,10 +5167,10 @@ const BOOKS = [
     chips: ['Turborepo 2.11', 'pnpm 12 workspaces', 'Task graph simulator'],
     plan: ['Monorepos, and what Turborepo adds', 'pnpm workspaces and @repo packages', 'Internal packages: just-in-time or compiled', 'turbo.json and the task graph', 'Caching: hashes, inputs, outputs and logs', 'Environment variables and .env files', 'Running less: --filter, --affected and turbo query', 'Shared configs: TypeScript, ESLint and Tailwind', 'Remote caching, CI, Docker and my-shop end to end'] },
   { n: 8, title: 'PostgreSQL', tag: 'The database', tech: 'PostgreSQL 19',
-    lead: 'The database behind most serious apps: relational thinking and ACID, data types and tables, SELECT in depth, JOINs, aggregation, CTEs and window functions, indexes and EXPLAIN ANALYZE, transactions and constraints, JSONB and full-text search, psql, backups, and a clean local setup with Postgres.app and .env files.',
-    outcomes: ['Design tables with the right types and constraints', 'Write JOINs, aggregates, CTEs and window functions', 'Make slow queries fast with indexes', 'Use transactions correctly', 'Run a professional local database setup'],
-    chips: ['PostgreSQL 19', 'psql', 'Postgres.app'],
-    plan: ['Relational thinking and ACID', 'Data types and creating tables', 'INSERT, UPDATE, DELETE and SELECT', 'JOINs and aggregation', 'Subqueries, CTEs and window functions', 'Indexes and EXPLAIN ANALYZE', 'Transactions, locking and constraints', 'JSONB and full-text search', 'psql, backup and restore', 'Postgres.app, .env and the daily loop'] },
+    lead: 'The database behind my-shop, with real PostgreSQL 19 running inside every SQL editor. Relational thinking and ACID, types and tables, SELECT in depth, JOINs and aggregation, CTEs and window functions, indexes and EXPLAIN ANALYZE, transactions, locks and constraints, JSONB and full-text search, psql, roles and backups, and a professional local setup with Postgres.app or Docker. Every result shown was produced by PostgreSQL 19, and the multi-session behaviour by two real sessions.',
+    outcomes: ['Design tables with the right types and constraints', 'Write JOINs, aggregates, CTEs and window functions', 'Read query plans and make slow queries fast with indexes', 'Prevent lost updates with transactions and row locks', 'Use JSONB and built-in full-text search where they fit', 'Run a safe local setup with backups, roles and .env files'],
+    chips: ['PostgreSQL 19', 'Live SQL editors', 'Postgres.app & Docker'],
+    plan: ['Relational thinking and ACID', 'Data types and creating tables', 'INSERT, UPDATE, DELETE and SELECT', 'JOINs and aggregation', 'Subqueries, CTEs and window functions', 'Indexes and EXPLAIN ANALYZE', 'Transactions, locking and constraints', 'JSONB and full-text search', 'psql, roles, backup and restore', 'Postgres.app, .env and the daily loop'] },
   { n: 9, title: 'pg & Prisma', tag: 'Talking to the database', tech: 'pg · Prisma 7 & 8',
     lead: 'Two ways to reach PostgreSQL from TypeScript. The pg driver: the wire protocol, pools, parameterized queries, transactions, streaming and LISTEN/NOTIFY. Then Prisma, with every example shown in Prisma 7 and the new Prisma 8 side by side: schema, relations, migrations, queries, transactions and the repository pattern.',
     outcomes: ['Use pg pools and parameterized queries safely', 'Prevent SQL injection for good', 'Model data and relations with Prisma', 'Write queries in Prisma 7 and Prisma 8', 'Choose pg or Prisma for each job'],
@@ -5436,7 +5522,8 @@ const PRACTICE_TABS = [['play', 'Playground'], ['spec', 'Specificity'], ['box', 
   ['reactplay', 'React playground'], ['rerender', 'Re-renders'], ['hookdrill', 'Hooks or bug?'], ['renderdrill', 'Predict the console'],
   ['routes', 'Route explorer'], ['rscdrill', 'Server or Client?'], ['cachedrill', 'Which cache?'],
   ['twplay', 'Tailwind playground'], ['twinspect', 'Class inspector'], ['twdrill', 'Name that utility'],
-  ['turbograph', 'Task graph'], ['turbofilter', 'Filter explorer'], ['turbocache', 'Hit or miss?'], ['turbodrill', 'Turbo commands']];
+  ['turbograph', 'Task graph'], ['turbofilter', 'Filter explorer'], ['turbocache', 'Hit or miss?'], ['turbodrill', 'Turbo commands'],
+  ['sqlplay', 'SQL playground'], ['joinviz', 'JOIN visualiser'], ['sqlpredict', 'Predict the result'], ['sqlplans', 'Which plan?']];
 function viewPractice(tab) {
   tab = tab || 'play';
   app.innerHTML = '<div class="wrap" style="max-width:900px"><h1 style="font-size:40px">Practice room</h1>' +
@@ -5461,11 +5548,12 @@ function viewPractice(tab) {
   });
   if (tab === 'reactplay') { reactPlay(host); return; }
   if (tab === 'twplay') { twPlay(host); return; }
+  if (tab === 'sqlplay') { sqlPlay(host); return; }
   if (tab === 'twdrill') drill(host, 'twdrill', 'Name that utility', 'Type the Tailwind class that generates this CSS (generated by Tailwind 4.3.5, theme values resolved).', () => {
     const x = TW_DRILL[Math.floor(Math.random() * TW_DRILL.length)];
     return { q: x[0], check: a => x[2].includes(a.trim().replace(/^\./, '')), ans: x[1], work: x[2].length > 1 ? 'Also accepted: ' + x[2].filter(c => c !== x[1]).join(', ') + '.' : 'Check it in the Class inspector tab.' };
   });
-  if (['eventloop', 'coerce', 'arrays', 'narrow', 'tserr', 'utility', 'rerender', 'hookdrill', 'renderdrill', 'routes', 'rscdrill', 'cachedrill', 'twinspect', 'turbograph', 'turbofilter', 'turbocache'].includes(tab)) { host.innerHTML = '<div class="widget" data-widget="' + tab + '"></div>'; initWidgets(host); return; }
+  if (['eventloop', 'coerce', 'arrays', 'narrow', 'tserr', 'utility', 'rerender', 'hookdrill', 'renderdrill', 'routes', 'rscdrill', 'cachedrill', 'twinspect', 'turbograph', 'turbofilter', 'turbocache', 'joinviz', 'sqlpredict', 'sqlplans'].includes(tab)) { host.innerHTML = '<div class="widget" data-widget="' + tab + '"></div>'; initWidgets(host); return; }
   if (tab === 'typeofdrill') drill(host, 'typeofdrill', 'What does typeof return?', 'Type the string typeof gives, for example number or object.', () => {
     const e = TYPEOF_DRILL[Math.floor(Math.random() * TYPEOF_DRILL.length)], r = new Function('return typeof (' + e + ')')();
     return { q: 'typeof ' + e, check: a => normAns(a) === r, ans: r, work: e === 'null' ? 'typeof null is "object": a bug from 1995 that can never be fixed without breaking the web.' : (/^\[|^\{|Date|Map|Math|JSON/.test(e) ? 'Arrays, plain objects and most built-ins are "object". Use Array.isArray() to detect arrays.' : 'typeof ' + e + ' → "' + r + '"') };
@@ -5540,6 +5628,10 @@ function initWidgets(root) {
     if (t === 'turbograph') turboGraphWidget(w);
     if (t === 'turbofilter') turboFilterWidget(w);
     if (t === 'turbocache') turboCacheWidget(w);
+    if (t === 'sql') sqlWidget(w);
+    if (t === 'joinviz') joinVizWidget(w);
+    if (t === 'sqlpredict') sqlPredictWidget(w);
+    if (t === 'sqlplans') sqlPlanWidget(w);
   });
   // tabs of alternatives, synced across the page by key
   $$('.vtabs button[data-v]', root).forEach(b => b.addEventListener('click', () => { S.tab = b.dataset.v; Store.save(); syncTabs(root); }));
@@ -7025,6 +7117,153 @@ function trNormCmd(s) {
   return parts.slice(0, head).join(' ') + ' ' + parts.slice(head).sort().join(' ');
 }
 
+/* GENERATED from parts/b8/seeds.mjs: the databases every SQL editor starts from. */
+const SQL_SEEDS = {"none":"","shop":"CREATE TABLE customers (\n  id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name       text NOT NULL,\n  email      text NOT NULL UNIQUE,\n  city       text,\n  created_at timestamptz NOT NULL DEFAULT now()\n);\nCREATE TABLE categories (\n  id        integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name      text NOT NULL UNIQUE,\n  parent_id integer REFERENCES categories (id)\n);\nCREATE TABLE products (\n  id          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name        text NOT NULL,\n  category_id integer REFERENCES categories (id),\n  price_cents integer NOT NULL CHECK (price_cents >= 0),\n  stock       integer NOT NULL DEFAULT 0 CHECK (stock >= 0),\n  tags        text[] NOT NULL DEFAULT '{}',\n  attributes  jsonb NOT NULL DEFAULT '{}'\n);\nCREATE TABLE orders (\n  id          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  customer_id integer NOT NULL REFERENCES customers (id),\n  status      text NOT NULL DEFAULT 'pending'\n              CHECK (status IN ('pending', 'paid', 'shipped', 'cancelled')),\n  created_at  timestamptz NOT NULL DEFAULT now()\n);\nCREATE TABLE order_items (\n  order_id         integer NOT NULL REFERENCES orders (id) ON DELETE CASCADE,\n  product_id       integer NOT NULL REFERENCES products (id),\n  quantity         integer NOT NULL CHECK (quantity > 0),\n  unit_price_cents integer NOT NULL,\n  PRIMARY KEY (order_id, product_id)\n);\nCREATE TABLE reviews (\n  id          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  product_id  integer NOT NULL REFERENCES products (id),\n  customer_id integer NOT NULL REFERENCES customers (id),\n  rating      smallint NOT NULL CHECK (rating BETWEEN 1 AND 5),\n  body        text NOT NULL,\n  created_at  timestamptz NOT NULL DEFAULT now()\n);\n\nINSERT INTO customers (name, email, city, created_at) VALUES\n  ('Amina Haddad', 'amina@example.com', 'Casablanca', '2026-01-04 09:12+00'),\n  ('Ben Carter',   'ben@example.com',   'London',     '2026-01-19 14:30+00'),\n  ('Chen Wei',     'chen@example.com',  'Singapore',  '2026-02-02 03:05+00'),\n  ('Diego Ruiz',   'diego@example.com', 'Madrid',     '2026-02-21 18:44+00'),\n  ('Emma Larsen',  'emma@example.com',  NULL,         '2026-03-10 11:00+00'),\n  ('Farah Nasser', 'farah@example.com', 'Casablanca', '2026-04-01 08:20+00');\n\nINSERT INTO categories (name, parent_id) VALUES\n  ('Peripherals', NULL), ('Keyboards', 1), ('Mice', 1), ('Monitors', NULL), ('Accessories', NULL), ('Cables', 5);\n\nINSERT INTO products (name, category_id, price_cents, stock, tags, attributes) VALUES\n  ('Atlas 75 keyboard',    2, 12900, 14, '{wireless,mechanical}', '{\"switches\": \"brown\", \"layout\": \"75%\", \"rgb\": true}'),\n  ('Atlas 60 keyboard',    2,  8900,  0, '{mechanical}',          '{\"switches\": \"red\", \"layout\": \"60%\"}'),\n  ('Glide mouse',          3,  4900, 40, '{wireless}',            '{\"dpi\": 26000, \"weight_g\": 58}'),\n  ('Glide Pro mouse',      3,  7900,  6, '{wireless,pro}',        '{\"dpi\": 32000, \"weight_g\": 52, \"rgb\": true}'),\n  ('Vista 27 monitor',     4, 32900,  3, '{4k}',                  '{\"size_in\": 27, \"refresh_hz\": 144}'),\n  ('Vista 32 monitor',     4, 44900,  0, '{4k,pro}',              '{\"size_in\": 32, \"refresh_hz\": 165}'),\n  ('Desk mat XL',          5,  2900, 60, '{}',                    '{\"size_cm\": [90, 40]}'),\n  ('USB-C cable 2m',       6,  1500, 120, '{}',                   '{\"length_m\": 2}'),\n  ('Wrist rest',           5,  2400, 25, '{ergonomic}',           '{}'),\n  ('Webcam 4K',         NULL, 9900, 10, '{4k}',                  '{\"fps\": 30}');\n\nINSERT INTO orders (customer_id, status, created_at) VALUES\n  (1, 'shipped',   '2026-01-10 10:00+00'),\n  (1, 'paid',      '2026-03-02 16:20+00'),\n  (2, 'shipped',   '2026-01-25 09:45+00'),\n  (2, 'cancelled', '2026-02-14 20:10+00'),\n  (3, 'shipped',   '2026-02-05 07:30+00'),\n  (3, 'shipped',   '2026-03-18 12:00+00'),\n  (3, 'pending',   '2026-04-02 22:15+00'),\n  (4, 'paid',      '2026-03-01 13:05+00'),\n  (5, 'pending',   '2026-03-28 17:40+00');\n\nINSERT INTO order_items (order_id, product_id, quantity, unit_price_cents) VALUES\n  (1, 1, 1, 12900), (1, 7, 1, 2900),\n  (2, 3, 2, 4900),\n  (3, 5, 1, 32900), (3, 8, 2, 1500),\n  (4, 2, 1, 8900),\n  (5, 1, 1, 12900), (5, 3, 1, 4900), (5, 9, 1, 2400),\n  (6, 4, 1, 7900),\n  (7, 8, 3, 1500),\n  (8, 5, 1, 32900), (8, 7, 2, 2900),\n  (9, 10, 1, 9900);\n\nINSERT INTO reviews (product_id, customer_id, rating, body, created_at) VALUES\n  (1, 1, 5, 'The brown switches feel great and the battery lasts for weeks.', '2026-01-20 10:00+00'),\n  (1, 3, 4, 'Solid keyboard, but the wireless pairing was confusing at first.', '2026-02-15 09:00+00'),\n  (3, 1, 4, 'Light and fast mouse. Battery could be better.', '2026-03-10 18:00+00'),\n  (3, 3, 5, 'Perfect wireless mouse for long gaming sessions.', '2026-02-20 21:00+00'),\n  (5, 2, 3, 'Sharp 4K picture, but the stand wobbles when I type.', '2026-02-01 08:00+00'),\n  (5, 4, 5, 'Gorgeous colours. Running at 144 Hz is smooth.', '2026-03-15 19:30+00'),\n  (9, 3, 2, 'Too firm for my wrists.', '2026-02-25 11:00+00'),\n  (4, 3, 5, 'Even lighter than the Glide. Worth the price.', '2026-03-25 12:00+00');","big":"CREATE TABLE customers (\n  id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name       text NOT NULL,\n  email      text NOT NULL UNIQUE,\n  city       text,\n  created_at timestamptz NOT NULL DEFAULT now()\n);\nCREATE TABLE categories (\n  id        integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name      text NOT NULL UNIQUE,\n  parent_id integer REFERENCES categories (id)\n);\nCREATE TABLE products (\n  id          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name        text NOT NULL,\n  category_id integer REFERENCES categories (id),\n  price_cents integer NOT NULL CHECK (price_cents >= 0),\n  stock       integer NOT NULL DEFAULT 0 CHECK (stock >= 0),\n  tags        text[] NOT NULL DEFAULT '{}',\n  attributes  jsonb NOT NULL DEFAULT '{}'\n);\nCREATE TABLE orders (\n  id          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  customer_id integer NOT NULL REFERENCES customers (id),\n  status      text NOT NULL DEFAULT 'pending'\n              CHECK (status IN ('pending', 'paid', 'shipped', 'cancelled')),\n  created_at  timestamptz NOT NULL DEFAULT now()\n);\nCREATE TABLE order_items (\n  order_id         integer NOT NULL REFERENCES orders (id) ON DELETE CASCADE,\n  product_id       integer NOT NULL REFERENCES products (id),\n  quantity         integer NOT NULL CHECK (quantity > 0),\n  unit_price_cents integer NOT NULL,\n  PRIMARY KEY (order_id, product_id)\n);\nCREATE TABLE reviews (\n  id          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  product_id  integer NOT NULL REFERENCES products (id),\n  customer_id integer NOT NULL REFERENCES customers (id),\n  rating      smallint NOT NULL CHECK (rating BETWEEN 1 AND 5),\n  body        text NOT NULL,\n  created_at  timestamptz NOT NULL DEFAULT now()\n);\n\nINSERT INTO customers (name, email, city, created_at) VALUES\n  ('Amina Haddad', 'amina@example.com', 'Casablanca', '2026-01-04 09:12+00'),\n  ('Ben Carter',   'ben@example.com',   'London',     '2026-01-19 14:30+00'),\n  ('Chen Wei',     'chen@example.com',  'Singapore',  '2026-02-02 03:05+00'),\n  ('Diego Ruiz',   'diego@example.com', 'Madrid',     '2026-02-21 18:44+00'),\n  ('Emma Larsen',  'emma@example.com',  NULL,         '2026-03-10 11:00+00'),\n  ('Farah Nasser', 'farah@example.com', 'Casablanca', '2026-04-01 08:20+00');\n\nINSERT INTO categories (name, parent_id) VALUES\n  ('Peripherals', NULL), ('Keyboards', 1), ('Mice', 1), ('Monitors', NULL), ('Accessories', NULL), ('Cables', 5);\n\nINSERT INTO products (name, category_id, price_cents, stock, tags, attributes) VALUES\n  ('Atlas 75 keyboard',    2, 12900, 14, '{wireless,mechanical}', '{\"switches\": \"brown\", \"layout\": \"75%\", \"rgb\": true}'),\n  ('Atlas 60 keyboard',    2,  8900,  0, '{mechanical}',          '{\"switches\": \"red\", \"layout\": \"60%\"}'),\n  ('Glide mouse',          3,  4900, 40, '{wireless}',            '{\"dpi\": 26000, \"weight_g\": 58}'),\n  ('Glide Pro mouse',      3,  7900,  6, '{wireless,pro}',        '{\"dpi\": 32000, \"weight_g\": 52, \"rgb\": true}'),\n  ('Vista 27 monitor',     4, 32900,  3, '{4k}',                  '{\"size_in\": 27, \"refresh_hz\": 144}'),\n  ('Vista 32 monitor',     4, 44900,  0, '{4k,pro}',              '{\"size_in\": 32, \"refresh_hz\": 165}'),\n  ('Desk mat XL',          5,  2900, 60, '{}',                    '{\"size_cm\": [90, 40]}'),\n  ('USB-C cable 2m',       6,  1500, 120, '{}',                   '{\"length_m\": 2}'),\n  ('Wrist rest',           5,  2400, 25, '{ergonomic}',           '{}'),\n  ('Webcam 4K',         NULL, 9900, 10, '{4k}',                  '{\"fps\": 30}');\n\nINSERT INTO orders (customer_id, status, created_at) VALUES\n  (1, 'shipped',   '2026-01-10 10:00+00'),\n  (1, 'paid',      '2026-03-02 16:20+00'),\n  (2, 'shipped',   '2026-01-25 09:45+00'),\n  (2, 'cancelled', '2026-02-14 20:10+00'),\n  (3, 'shipped',   '2026-02-05 07:30+00'),\n  (3, 'shipped',   '2026-03-18 12:00+00'),\n  (3, 'pending',   '2026-04-02 22:15+00'),\n  (4, 'paid',      '2026-03-01 13:05+00'),\n  (5, 'pending',   '2026-03-28 17:40+00');\n\nINSERT INTO order_items (order_id, product_id, quantity, unit_price_cents) VALUES\n  (1, 1, 1, 12900), (1, 7, 1, 2900),\n  (2, 3, 2, 4900),\n  (3, 5, 1, 32900), (3, 8, 2, 1500),\n  (4, 2, 1, 8900),\n  (5, 1, 1, 12900), (5, 3, 1, 4900), (5, 9, 1, 2400),\n  (6, 4, 1, 7900),\n  (7, 8, 3, 1500),\n  (8, 5, 1, 32900), (8, 7, 2, 2900),\n  (9, 10, 1, 9900);\n\nINSERT INTO reviews (product_id, customer_id, rating, body, created_at) VALUES\n  (1, 1, 5, 'The brown switches feel great and the battery lasts for weeks.', '2026-01-20 10:00+00'),\n  (1, 3, 4, 'Solid keyboard, but the wireless pairing was confusing at first.', '2026-02-15 09:00+00'),\n  (3, 1, 4, 'Light and fast mouse. Battery could be better.', '2026-03-10 18:00+00'),\n  (3, 3, 5, 'Perfect wireless mouse for long gaming sessions.', '2026-02-20 21:00+00'),\n  (5, 2, 3, 'Sharp 4K picture, but the stand wobbles when I type.', '2026-02-01 08:00+00'),\n  (5, 4, 5, 'Gorgeous colours. Running at 144 Hz is smooth.', '2026-03-15 19:30+00'),\n  (9, 3, 2, 'Too firm for my wrists.', '2026-02-25 11:00+00'),\n  (4, 3, 5, 'Even lighter than the Glide. Worth the price.', '2026-03-25 12:00+00');\n\n-- 200,000 extra orders for the performance lessons (deterministic: no random())\nINSERT INTO orders (customer_id, status, created_at)\nSELECT 1 + (g % 6),\n       (ARRAY['pending', 'paid', 'shipped', 'shipped', 'shipped', 'cancelled'])[1 + (g * 7 % 6)],\n       timestamptz '2024-01-01 00:00+00' + (g * interval '6 minutes')\nFROM generate_series(1, 200000) AS g;\nANALYZE;"};
+/* GENERATED by parts/b8/gen-drills.mjs from parts/b8/drills.mjs; every answer checked on PostgreSQL 19. */
+const SQL_PREDICT = [{"sql":"SELECT count(*) FROM customers c JOIN orders o ON o.customer_id = c.id;","o":["6","9","15","54"],"a":1,"why":"One row per matching customer–order pair: 9 orders, so 9 rows."},{"sql":"SELECT count(*) FROM customers c LEFT JOIN orders o ON o.customer_id = c.id;","o":["9","10","6","15"],"a":1,"why":"9 matched rows plus one row for Farah, who has no orders."},{"sql":"SELECT count(o.id) FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE c.name = 'Farah Nasser';","o":["1","0","NULL","An error"],"a":1,"why":"count(column) ignores NULLs; Farah’s row has a NULL order id."},{"sql":"SELECT count(*) FROM customers WHERE city <> 'Casablanca';","o":["4","3","6","2"],"a":1,"why":"Emma’s NULL city is neither equal nor unequal: the comparison is NULL, so she is not counted."},{"sql":"SELECT 12900 / 100;","o":["129.00","129","129.0","129.000"],"a":1,"why":"Integer divided by integer is integer division."},{"sql":"SELECT 7 / 2;","o":["3.5","3","4","3.50"],"a":1,"why":"Integer division truncates toward zero."},{"sql":"SELECT round(7 / 2.0, 1);","o":["3","3.5","4.0","3.50"],"a":1,"why":"One decimal operand makes it numeric division."},{"sql":"SELECT NULL = NULL;","o":["true","NULL","false","An error"],"a":1,"why":"Comparing unknown with unknown is unknown. Use IS NULL / IS NOT DISTINCT FROM."},{"sql":"SELECT COALESCE(NULL, NULL, 'shop', 'x');","o":["NULL","shop","x","An error"],"a":1,"why":"COALESCE returns its first non-NULL argument."},{"sql":"SELECT count(*), count(city), count(DISTINCT city) FROM customers;","o":["6 | 6 | 5","6 | 5 | 4","6 | 5 | 5","5 | 5 | 4"],"a":1,"why":"count(*) counts rows; count(city) skips the NULL; DISTINCT counts Casablanca once."},{"sql":"SELECT status, count(*) FROM orders GROUP BY status ORDER BY count(*) DESC, status LIMIT 1;","o":["paid | 2","shipped | 4","pending | 2","shipped | 9"],"a":1,"why":"Four of the nine orders are shipped."},{"sql":"SELECT name FROM products ORDER BY price_cents DESC LIMIT 1 OFFSET 1;","o":["Vista 32 monitor","Vista 27 monitor","Atlas 75 keyboard","Webcam 4K"],"a":1,"why":"OFFSET 1 skips the most expensive product and returns the second."},{"sql":"SELECT count(*) FROM products WHERE 'wireless' = ANY (tags);","o":["2","3","4","1"],"a":1,"why":"Atlas 75, Glide and Glide Pro are tagged wireless."},{"sql":"SELECT attributes ->> 'dpi' FROM products WHERE id = 3;","o":["\"26000\"","26000","{\"dpi\": 26000}","NULL"],"a":1,"why":"->> returns the value as text, without JSON quotes."},{"sql":"SELECT attributes -> 'layout' FROM products WHERE id = 1;","o":["75%","\"75%\"","NULL","{\"layout\": \"75%\"}"],"a":1,"why":"-> returns JSON, so a string keeps its quotes."},{"sql":"SELECT attributes ->> 'colour' FROM products WHERE id = 1;","o":["An error","NULL","An empty string","false"],"a":1,"why":"A missing key gives NULL, not an error."},{"sql":"SELECT count(*) FROM order_items WHERE order_id = 5;","o":["1","3","2","9"],"a":1,"why":"Order 5 contains a keyboard, a mouse and a wrist rest."},{"sql":"SELECT rank() OVER (ORDER BY x DESC) FROM (VALUES (5), (5), (3)) t(x) ORDER BY 1 DESC LIMIT 1;","o":["2","3","1","4"],"a":1,"why":"rank() leaves a gap after a tie: 1, 1, 3."},{"sql":"SELECT dense_rank() OVER (ORDER BY x DESC) FROM (VALUES (5), (5), (3)) t(x) ORDER BY 1 DESC LIMIT 1;","o":["3","2","1","4"],"a":1,"why":"dense_rank() does not leave gaps: 1, 1, 2."},{"sql":"SELECT sum(x) OVER (ORDER BY x) FROM (VALUES (1), (2), (3)) t(x) ORDER BY x DESC LIMIT 1;","o":["3","6","1","9"],"a":1,"why":"A running total: 1, 3, 6."},{"sql":"SELECT count(*) FROM reviews WHERE to_tsvector('english', body) @@ plainto_tsquery('english', 'batteries');","o":["0","2","1","8"],"a":1,"why":"\"batteries\" stems to batteri, matching \"battery\" in two reviews."},{"sql":"SELECT 0.1::float8 + 0.2::float8 = 0.3::float8;","o":["true","false","NULL","An error"],"a":1,"why":"Floating point: 0.1 + 0.2 is 0.30000000000000004."},{"sql":"SELECT 0.1 + 0.2 = 0.3;","o":["false","true","NULL","An error"],"a":1,"why":"Literals like 0.1 are numeric in PostgreSQL, which is exact."},{"sql":"SELECT count(*) FROM categories WHERE parent_id IS NULL;","o":["2","3","6","4"],"a":1,"why":"Peripherals, Monitors and Accessories are top-level."},{"sql":"SELECT 'Amina' || NULL;","o":["Amina","NULL","AminaNULL","An error"],"a":1,"why":"Almost any operation with NULL gives NULL. concat() treats NULL as empty instead."},{"sql":"SELECT concat('Amina', NULL, '!');","o":["NULL","Amina!","AminaNULL!","An error"],"a":1,"why":"concat() skips NULL arguments."}];
+const SQL_PLANS = [{"setup":"","sql":"SELECT * FROM orders WHERE id = 150000;","a":"Index Scan","why":"id is the primary key, which always has an index, and one row matches.","plan":"Index Scan using orders_pkey on orders\n  Index Cond: (id = 150000)"},{"setup":"","sql":"SELECT * FROM orders WHERE created_at >= '2025-06-01' AND created_at < '2025-06-02';","a":"Seq Scan","why":"There is no index on created_at yet, so every row must be read.","plan":"Seq Scan on orders\n  Filter: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-06-02 00:00:00+00'::timestamp with time zone))"},{"setup":"CREATE INDEX ON orders (created_at);","sql":"SELECT * FROM orders WHERE created_at >= '2025-06-01' AND created_at < '2025-06-02';","a":"Index Scan","why":"A selective range on an indexed column: 240 of 200,009 rows.","plan":"Index Scan using orders_created_at_idx on orders\n  Index Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-06-02 00:00:00+00'::timestamp with time zone))"},{"setup":"CREATE INDEX ON orders (created_at);","sql":"SELECT created_at FROM orders WHERE created_at >= '2025-06-01' AND created_at < '2025-06-02';","a":"Index Only Scan","why":"Only the indexed column is selected, so the table itself need not be read (the table was just analysed and is all-visible).","plan":"Index Only Scan using orders_created_at_idx on orders\n  Index Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-06-02 00:00:00+00'::timestamp with time zone))"},{"setup":"CREATE INDEX ON orders (status);","sql":"SELECT * FROM orders WHERE status IN ('shipped', 'paid');","a":"Seq Scan","why":"Two thirds of the table matches: reading it straight through is cheaper.","plan":"Seq Scan on orders\n  Filter: (status = ANY ('{shipped,paid}'::text[]))"},{"setup":"CREATE INDEX ON orders (status);","sql":"SELECT * FROM orders WHERE status = 'cancelled';","a":"Bitmap Heap Scan","why":"A sixth of the table: the planner collects locations from the index, then reads pages in order.","plan":"Bitmap Heap Scan on orders\n  Recheck Cond: (status = 'cancelled'::text)\n  ->  Bitmap Index Scan on orders_status_idx\n        Index Cond: (status = 'cancelled'::text)"},{"setup":"CREATE INDEX ON orders (customer_id, created_at DESC);","sql":"SELECT * FROM orders WHERE customer_id = 3 ORDER BY created_at DESC LIMIT 5;","a":"Index Scan","why":"Equality first, then the sort column: the index already returns rows in the right order.","plan":"Limit\n  ->  Index Scan using orders_customer_id_created_at_idx on orders\n        Index Cond: (customer_id = 3)"},{"setup":"CREATE INDEX ON orders (created_at) WHERE status = 'pending';","sql":"SELECT id FROM orders WHERE status = 'pending' AND created_at >= '2026-04-01';","a":"Index Scan","why":"The query matches the partial index’s condition, and few rows qualify.","plan":"Index Scan using orders_created_at_idx on orders\n  Index Cond: (created_at >= '2026-04-01 00:00:00+00'::timestamp with time zone)"},{"setup":"CREATE INDEX ON orders (created_at) WHERE status = 'pending';","sql":"SELECT id FROM orders WHERE status = 'paid' AND created_at >= '2026-04-01';","a":"Seq Scan","why":"The partial index only covers pending orders, so it cannot answer a question about paid ones.","plan":"Seq Scan on orders\n  Filter: ((created_at >= '2026-04-01 00:00:00+00'::timestamp with time zone) AND (status = 'paid'::text))"},{"setup":"CREATE INDEX ON orders (created_at);","sql":"SELECT * FROM orders WHERE date_trunc('day', created_at) = '2025-06-01';","a":"Seq Scan","why":"The index is on created_at, not on date_trunc(created_at): wrapping the column in a function hides it. Use a range instead, or an expression index (date_trunc on timestamptz is not immutable, so a range is the fix here).","plan":"Seq Scan on orders\n  Filter: (date_trunc('day'::text, created_at) = '2025-06-01 00:00:00+00'::timestamp with time zone)"},{"setup":"","sql":"SELECT * FROM orders ORDER BY id DESC LIMIT 10;","a":"Index Scan Backward","why":"The primary key index read from the end gives the newest ids without sorting.","plan":"Limit\n  ->  Index Scan Backward using orders_pkey on orders"},{"setup":"","sql":"SELECT count(*) FROM orders;","a":"Seq Scan","why":"Counting every row reads the whole table (an index-only scan on the primary key is the alternative the planner weighs).","plan":"Aggregate\n  ->  Seq Scan on orders"}];
+
+/* ---------- Volume 8 tools: live SQL (PostgreSQL 19 via pg-runtime.js), JOIN visualiser, SQL drills ---------- */
+const SQL_RESET = "ROLLBACK; RESET ALL; DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public; SET TimeZone TO 'UTC';";
+const SQL_RAW = new Proxy({}, { get: () => (x => x), has: () => true });
+let sqlDbPromise = null, sqlQueue = Promise.resolve();
+function sqlEngine() {
+  if (sqlDbPromise) return sqlDbPromise;
+  sqlDbPromise = new Promise((resolve, reject) => {
+    if (typeof window.pgStart === 'function') return resolve();
+    const s = document.createElement('script');
+    s.src = 'pg-runtime.js';
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('Could not load pg-runtime.js. It must sit next to index.html (it is included in the course download and on the website).'));
+    document.head.appendChild(s);
+  }).then(() => {
+    if (typeof WebAssembly === 'undefined' || typeof DecompressionStream === 'undefined') throw new Error('This browser cannot run the in-browser PostgreSQL (it needs WebAssembly and DecompressionStream). Try a current Chrome, Edge, Firefox or Safari.');
+    return window.pgStart();
+  });
+  sqlDbPromise.catch(() => { sqlDbPromise = null; });
+  return sqlDbPromise;
+}
+/* The same sequence as parts/b8/runner.mjs: fresh schema, UTC, seed, then the reader's SQL. Runs are queued. */
+function sqlRun(seed, sql) {
+  const job = sqlQueue.then(() => sqlEngine()).then(async db => {
+    await db.exec(SQL_RESET);
+    if (SQL_SEEDS[seed]) await db.exec(SQL_SEEDS[seed]);
+    try {
+      const res = await db.exec(sql, { parsers: SQL_RAW, rowMode: 'array' });
+      return { results: res.map(r => { const rows = r.rows.slice(0, 200); return { fields: r.fields.map(f => f.name), rows, affected: r.affectedRows || 0, more: Math.max(0, r.rows.length - 200) }; }) };
+    } catch (e) {
+      return { error: { message: e.message, detail: e.detail, hint: e.hint } };
+    }
+  });
+  sqlQueue = job.catch(() => {});
+  return job;
+}
+function sqlBind(w, getSql, getSeed, out) {
+  const run = async () => {
+    const btn = $('.sql-run', w); btn.disabled = true;
+    out.innerHTML = '<p class="sql-note">' + (sqlDbPromise ? 'Running…' : 'Starting PostgreSQL 19 in your browser (first run only, a few seconds)…') + '</p>';
+    const t0 = performance.now();
+    try {
+      const r = await sqlRun(getSeed(), getSql());
+      out.innerHTML = D.sqlResult(r) + '<p class="sql-note">Ran live on PostgreSQL 19 in ' + Math.round(performance.now() - t0) + ' ms, on a fresh copy of the database.</p>';
+    } catch (e) {
+      out.innerHTML = '<div class="sql-err"><b>Could not start PostgreSQL.</b> ' + esc(e.message) + '</div>';
+    }
+    btn.disabled = false;
+  };
+  $('.sql-run', w).addEventListener('click', run);
+  $('.sql-in', w).addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); const t = e.target, a = t.selectionStart; t.setRangeText('  ', a, t.selectionEnd, 'end'); }
+  });
+  return run;
+}
+function sqlWidget(w) {
+  const input = $('.sql-in', w), out = $('.sql-out', w);
+  sqlBind(w, () => input.value, () => w.dataset.seed || 'shop', out);
+  $('.sql-reset', w).addEventListener('click', () => { input.value = $('.sql-orig', w).value; });
+}
+
+const SQL_EXAMPLES = [
+  ['All customers', 'SELECT * FROM customers;'],
+  ['Orders with names', "SELECT o.id, c.name, o.status, o.created_at\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nORDER BY o.created_at DESC;"],
+  ['Revenue per product', 'SELECT p.name, sum(oi.quantity * oi.unit_price_cents) AS revenue_cents\nFROM order_items oi\nJOIN products p ON p.id = oi.product_id\nGROUP BY p.id, p.name\nORDER BY revenue_cents DESC;'],
+  ['Average rating', 'SELECT p.name, round(avg(r.rating), 2) AS avg_rating, count(*) AS reviews\nFROM reviews r\nJOIN products p ON p.id = r.product_id\nGROUP BY p.id, p.name\nORDER BY avg_rating DESC;'],
+  ['Category tree', "WITH RECURSIVE tree AS (\n  SELECT id, name, 0 AS depth FROM categories WHERE parent_id IS NULL\n  UNION ALL\n  SELECT c.id, c.name, t.depth + 1 FROM categories c JOIN tree t ON c.parent_id = t.id\n)\nSELECT repeat('  ', depth) || name AS category FROM tree;"],
+  ['JSONB attributes', "SELECT name, attributes ->> 'dpi' AS dpi, attributes\nFROM products\nWHERE attributes ? 'dpi';"],
+  ['Explain a query', "EXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 3;"],
+  ['List tables', "SELECT table_name\nFROM information_schema.tables\nWHERE table_schema = 'public'\nORDER BY table_name;"]
+];
+function sqlPlay(host) {
+  host.innerHTML = '<div class="widget sqlbox sqlplay"><h4>SQL playground: PostgreSQL 19 in your browser</h4>' +
+    '<p class="hint">Real PostgreSQL, compiled to WebAssembly, running on your device. Every run starts from a fresh database, so nothing you do can break it. Ctrl+Enter runs.</p>' +
+    '<div class="sql-bar"><label class="field-in" for="sp-seed" style="min-width:200px"><span>Database</span><select id="sp-seed">' +
+    '<option value="shop">my-shop (6 tables, small)</option><option value="big">my-shop + 200,000 orders</option><option value="none">empty</option></select></label>' +
+    '<span class="sql-btns"><button type="button" class="btn sql-schema">Show the my-shop schema</button><button type="button" class="btn primary sql-run">Run ▶</button></span></div>' +
+    '<div class="nx-chips">' + SQL_EXAMPLES.map((x, i) => '<button type="button" class="chip" data-i="' + i + '">' + esc(x[0]) + '</button>').join('') + '</div>' +
+    '<textarea class="sql-in" spellcheck="false" autocapitalize="off" autocomplete="off" rows="9" aria-label="SQL query">' + esc(SQL_EXAMPLES[1][1]) + '</textarea>' +
+    '<div class="sql-schema-box" hidden><div class="row-btns"><button type="button" class="btn sql-copy">Copy schema + data</button></div><pre class="sql-plan">' + esc(SQL_SEEDS.shop) + '</pre></div>' +
+    '<div class="sql-out" aria-live="polite"><p class="sql-note">Press Run to start PostgreSQL. The first start takes a few seconds.</p></div></div>';
+  const w = $('.sqlplay', host), input = $('.sql-in', w);
+  const run = sqlBind(w, () => input.value, () => $('#sp-seed', w).value, $('.sql-out', w));
+  $$('.chip[data-i]', w).forEach(b => b.addEventListener('click', () => { input.value = SQL_EXAMPLES[+b.dataset.i][1]; run(); }));
+  $('.sql-schema', w).addEventListener('click', () => { const b = $('.sql-schema-box', w); b.hidden = !b.hidden; });
+  $('.sql-copy', w).addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(SQL_SEEDS.shop).then(() => { e.target.textContent = 'Copied'; }, () => {}); });
+}
+
+/* JOIN visualiser: computed here, compared with PostgreSQL 19 in the test suite. */
+const JV_CUSTOMERS = [[1, 'Amina'], [2, 'Ben'], [3, 'Farah']];
+const JV_ORDERS = [[101, 1], [102, 1], [103, 2], [104, null]];
+const JV_TYPES = {
+  inner: ['INNER JOIN', 'Only pairs where the ON condition is true. Farah (no orders) and order 104 (a guest order, no customer) disappear.'],
+  left: ['LEFT JOIN', 'Every customer; NULL order columns where a customer has no orders (Farah). Order 104 has no customer, so it is not shown.'],
+  right: ['RIGHT JOIN', 'Every order; NULL customer columns for order 104. The same as swapping the tables in a LEFT JOIN.'],
+  full: ['FULL JOIN', 'Every row from both sides: Farah with NULL order columns and order 104 with NULL customer columns.'],
+  cross: ['CROSS JOIN', 'Every customer paired with every order, ignoring any relationship: 3 × 4 = 12 rows. Rarely what you want by accident.']
+};
+function jvRows(type) {
+  const out = [];
+  if (type === 'cross') { JV_CUSTOMERS.forEach(c => JV_ORDERS.forEach(o => out.push([c[0], c[1], o[0], o[1], 'pair']))); return out; }
+  JV_CUSTOMERS.forEach(c => {
+    const m = JV_ORDERS.filter(o => o[1] === c[0]);
+    m.forEach(o => out.push([c[0], c[1], o[0], o[1], 'match']));
+    if (!m.length && (type === 'left' || type === 'full')) out.push([c[0], c[1], null, null, 'left']);
+  });
+  if (type === 'right' || type === 'full') JV_ORDERS.filter(o => !JV_CUSTOMERS.some(c => c[0] === o[1])).forEach(o => out.push([null, null, o[0], o[1], 'right']));
+  return out;
+}
+function joinVizWidget(w) {
+  let type = 'left';
+  const tbl = (head, rows, cls) => '<table class="jv-t' + (cls ? ' ' + cls : '') + '"><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table>';
+  const cell = v => v === null ? '<td class="null">NULL</td>' : '<td>' + esc(String(v)) + '</td>';
+  w.innerHTML = '<h4>JOIN visualiser</h4><p class="hint">Three customers and four orders (order 104 is a guest order with no customer). Pick a join and watch which rows survive.</p>' +
+    '<div class="tabs-row jv-tabs" role="tablist">' + Object.keys(JV_TYPES).map(k => '<button type="button" role="tab" data-k="' + k + '">' + JV_TYPES[k][0] + '</button>').join('') + '</div>' +
+    '<div class="jv-src">' + tbl(['id', 'name'], JV_CUSTOMERS.map(c => '<tr>' + cell(c[0]) + cell(c[1]) + '</tr>').join(''), '') + '<span class="jv-op">customers · orders</span>' +
+    tbl(['id', 'customer_id'], JV_ORDERS.map(o => '<tr>' + cell(o[0]) + cell(o[1]) + '</tr>').join(''), '') + '</div><div class="jv-out" aria-live="polite"></div>';
+  const show = () => {
+    $$('.jv-tabs button', w).forEach(b => b.classList.toggle('on', b.dataset.k === type));
+    const rows = jvRows(type), [name, note] = JV_TYPES[type];
+    const sql = 'SELECT c.id, c.name, o.id AS order_id, o.customer_id\nFROM customers c\n' + name + ' orders o' + (type === 'cross' ? '' : ' ON o.customer_id = c.id') + ';';
+    $('.jv-out', w).innerHTML = '<pre class="sql-plan">' + esc(sql) + '</pre>' +
+      tbl(['c.id', 'c.name', 'order_id', 'o.customer_id'], rows.map(r => '<tr class="jv-' + r[4] + '">' + r.slice(0, 4).map(cell).join('') + '</tr>').join(''), 'jv-res') +
+      '<p class="sql-count">(' + rows.length + ' rows)</p><p class="hint">' + note + '</p>';
+  };
+  $$('.jv-tabs button', w).forEach(b => b.addEventListener('click', () => { type = b.dataset.k; show(); }));
+  show();
+}
+
+function sqlPredictWidget(w) {
+  mcDrill(w, 'sqlpredict', 'Predict the result', 'What does this query return on the my-shop database? Every answer was produced by running the query on PostgreSQL 19. Multiple columns are shown as a | b.',
+    SQL_PREDICT.map(it => Object.assign({ c: it.sql.split('\n') }, it)),
+    it => { const order = shuffle(it.o.map((t, k) => k)); return { opts: order.map(k => esc(it.o[k])), a: order.indexOf(it.a) }; });
+}
+const SQL_PLAN_OPTS = ['Seq Scan', 'Index Scan', 'Index Only Scan', 'Index Scan Backward', 'Bitmap Heap Scan'];
+function sqlPlanWidget(w) {
+  mcDrill(w, 'sqlplans', 'Which plan?', 'my-shop with 200,009 orders, freshly analysed. Which scan does PostgreSQL 19 choose on orders? Every answer is the real EXPLAIN output.',
+    SQL_PLANS.map(it => Object.assign({}, it, { c: (it.setup ? it.setup.split('\n') : ['-- indexes: only the primary key']).concat(it.sql.split('\n')), why: it.why + ' Plan: ' + it.plan.replace(/\n\s*/g, ' · ') })),
+    it => ({ ask: 'Top scan node on orders:', opts: SQL_PLAN_OPTS.map(esc), a: SQL_PLAN_OPTS.indexOf(it.a) }));
+}
+
 const UT_BASE = "type User = {\n  id: number;\n  name: string;\n  email: string;\n  password: string;\n  role?: 'admin' | 'member';\n};\n\ndeclare function getUser(id: number): Promise<User>;\ndeclare function updateUser(id: number, data: Partial<User>): Promise<User>;";
 const UT = [
   ['Partial<User>', "{\n  id?: number;\n  name?: string;\n  email?: string;\n  password?: string;\n  role?: 'admin' | 'member';\n}", 'Every property becomes optional. Used for update forms and PATCH bodies.'],
@@ -7136,6 +7375,7 @@ route();
     ['book5.js', typeof BOOK5_LESSONS !== 'undefined'],
     ['book6.js', typeof BOOK6_LESSONS !== 'undefined'],
     ['book7.js', typeof BOOK7_LESSONS !== 'undefined'],
+    ['book8.js', typeof BOOK8_LESSONS !== 'undefined'],
     ['react-runtime.js', typeof REACT_RT !== 'undefined'],
     ['tw-runtime.js', typeof TW_RT !== 'undefined'],
     ['app.js', typeof BOOKS !== 'undefined']
