@@ -5202,6 +5202,22 @@ const BOOK10_LESSONS = [
 ];
 </script>
 <script>
+/* book11.js */
+/* Volume 11: outline only. The lessons are in the full edition. */
+const BOOK11_LESSONS = [
+  { id: 'b11-l1', title: 'What deployment really is', minutes: 22, summary: 'From git push to a page in a browser: build time versus run time, environments, artifacts, the ways a Next.js app can run in production, and the rules that keep deployments boring', locked: true },
+  { id: 'b11-l2', title: 'A production build of my-shop', minutes: 26, summary: 'next build and next start, standalone output for servers and containers, which environment values are fixed at build time (recorded from a real build), a health check route, and building one app from the monorepo', locked: true },
+  { id: 'b11-l3', title: 'Managed platforms: Vercel and Railway', minutes: 26, summary: 'Deploying the my-shop monorepo to Vercel (root directory, Turborepo, environment variables per environment, preview deployments, the database connection, rollbacks), Railway with Railpack or a Dockerfile, and comparing platforms', locked: true },
+  { id: 'b11-l4', title: 'Containers: a Docker image for my-shop', minutes: 32, summary: 'What containers solve, images, layers and caching, a multi-stage Dockerfile for the Turborepo app (turbo prune, pnpm, standalone output, a non-root user, a health check), .dockerignore, a migrations image, and Docker Compose with PostgreSQL', locked: true },
+  { id: 'b11-l5', title: 'Your own server: a VPS with Docker and Caddy', minutes: 32, summary: 'Setting up a Linux server safely (SSH keys, a deploy user, firewall, automatic updates), running my-shop with Docker Compose behind Caddy with automatic HTTPS, hosting several client sites on one machine, and backing up PostgreSQL off the server', locked: true },
+  { id: 'b11-l6', title: 'Git workflow and CI with GitHub Actions', minutes: 28, summary: 'Trunk-based development, pull requests and branch protection, conventional commits, a GitHub Actions CI workflow for the monorepo (pnpm, Node 26, a PostgreSQL service, Turborepo with --affected), caching, and keeping CI fast', locked: true },
+  { id: 'b11-l7', title: 'Continuous deployment to your server', minutes: 30, summary: 'From merge to production automatically: building and pushing images to GitHub Container Registry, a production environment with approvals and secrets, deploying over SSH with migrations first, image tags that make rollbacks easy, and preview environments', locked: true },
+  { id: 'b11-l8', title: 'DNS, HTTPS and CDNs', minutes: 28, summary: 'How a domain name becomes an IP address, the records you will set (A, AAAA, CNAME, MX, TXT, CAA), TTLs and changing DNS safely, how TLS certificates are issued and renewed, HSTS, and caching with Cache-Control and a CDN', locked: true },
+  { id: 'b11-l9', title: 'Secrets, zero-downtime deploys and rollbacks', minutes: 28, summary: 'Managing secrets per environment and rotating them, why a plain container swap drops requests (measured), rolling updates behind health checks, graceful shutdown, backward-compatible migrations, and rolling back on Vercel and on your own server', locked: true },
+  { id: 'b11-l10', title: 'Monitoring, logs and the launch checklist', minutes: 28, summary: 'Knowing your app is healthy: structured logs, uptime checks, error tracking with instrumentation.ts, metrics and alerts, server housekeeping, a performance and security checklist for launch, the deployment mistakes that hurt most, and a capstone', locked: true }
+];
+</script>
+<script>
 /* app.js */
 /* ============ Library data ============ */
 /* A volume's lessons come from src/bookN.js. Volumes without a file yet show their planned chapters. */
@@ -5257,11 +5273,11 @@ const BOOKS = [
     outcomes: ['Explain hashing, sessions, cookie flags, CSRF and XSS', 'Set up better-auth in packages/auth with Prisma 7 or pg', 'Build sign-up, sign-in, reset and OAuth flows', 'Protect pages, Server Actions and APIs with ownership checks', 'Define roles and permissions for my-shop', 'Pass a security checklist before launch'],
     chips: ['better-auth 1.7', 'Next.js 16 proxy.ts', 'OWASP basics'],
     plan: ['Why authentication is dangerous to build yourself', 'Passwords: hashing, salts and slow functions', 'Sessions and cookies', 'Attacks: CSRF, XSS, brute force and enumeration', 'Installing better-auth in the monorepo', 'Sign up, sign in and sign out', 'Protecting pages, APIs and proxy.ts', 'Roles and permissions', 'Email verification, password reset and OAuth', 'Sessions, hooks and the launch checklist'] },
-  { n: 11, title: 'Deployment', tag: 'Shipping to production', tech: 'CI/CD · Hosting',
-    lead: 'From laptop to the world: build and runtime, environments, Vercel, Railway and your own server with Docker, Git workflows, GitHub Actions, preview deployments, DNS, TLS and CDNs, production environment variables, zero-downtime deploys, rollbacks, monitoring and launch checklists.',
-    outcomes: ['Deploy a Next.js app three ways', 'Automate tests and deploys with GitHub Actions', 'Connect domains, DNS and HTTPS', 'Roll back safely and monitor production', 'Run performance and security checklists'],
-    chips: ['GitHub Actions', 'Vercel · Railway', 'Docker'],
-    plan: ['What deployment really is', 'Pipelines and environments', 'Vercel, Railway or your own server', 'Git workflows and GitHub Actions', 'Preview deployments', 'DNS, TLS and CDNs', 'Secrets and environment variables in production', 'Zero-downtime deploys and rollbacks', 'Monitoring and launch checklists'] },
+  { n: 11, title: 'Deployment', tag: 'Shipping to production', tech: 'Docker · Caddy · Actions · Vercel',
+    lead: 'From laptop to the world, verified on a real build: build time versus run time (with recorded results for environment variables), standalone output, Vercel and Railway, a multi-stage Docker image for the monorepo, your own server with Docker Compose and Caddy\u2019s automatic HTTPS (several client sites on one machine), CI and continuous deployment with GitHub Actions and ghcr.io, DNS, TLS and caching, secrets, measured zero-downtime rolling updates and rollbacks, and monitoring with a launch checklist.',
+    outcomes: ['Explain build time, run time and what NEXT_PUBLIC_* really does', 'Deploy to Vercel or to your own server', 'Write a cached, non-root multi-stage Dockerfile', 'Automate CI and deployment with GitHub Actions', 'Set DNS, HTTPS and caching correctly', 'Deploy without downtime, roll back and monitor'],
+    chips: ['Docker & Compose', 'Caddy 2.11', 'GitHub Actions'],
+    plan: ['What deployment really is', 'A production build of my-shop', 'Managed platforms: Vercel and Railway', 'Containers: a Docker image for my-shop', 'Your own server: a VPS with Docker and Caddy', 'Git workflow and CI with GitHub Actions', 'Continuous deployment to your server', 'DNS, HTTPS and CDNs', 'Secrets, zero-downtime deploys and rollbacks', 'Monitoring, logs and the launch checklist'] },
   { n: 12, title: 'Progressive Web Apps', tag: 'Installable and offline', tech: 'PWA',
     lead: 'Make your web app installable and reliable offline: the manifest, icons and display modes, service workers and their lifecycle, caching strategies, offline support, background sync, push notifications, install prompts, device APIs, PWAs in Next.js with Serwist, and auditing with Lighthouse.',
     outcomes: ['Make any app installable', 'Write and debug a service worker', 'Pick the right caching strategy', 'Send push notifications', 'Ship a PWA in Next.js'],
@@ -5601,7 +5617,8 @@ const PRACTICE_TABS = [['play', 'Playground'], ['spec', 'Specificity'], ['box', 
   ['turbograph', 'Task graph'], ['turbofilter', 'Filter explorer'], ['turbocache', 'Hit or miss?'], ['turbodrill', 'Turbo commands'],
   ['sqlplay', 'SQL playground'], ['joinviz', 'JOIN visualiser'], ['sqlpredict', 'Predict the result'], ['sqlplans', 'Which plan?'],
   ['pgplay', 'pg playground'], ['injection', 'Injection lab'], ['prismatrans', 'Prisma 7 → 8'], ['pgerror', 'Error codes'],
-  ['hashlab', 'Hashing lab'], ['cookieflags', 'Cookie flags'], ['authcodes', 'Auth responses'], ['authhole', 'Find the hole']];
+  ['hashlab', 'Hashing lab'], ['cookieflags', 'Cookie flags'], ['authcodes', 'Auth responses'], ['authhole', 'Find the hole'],
+  ['cachehdr', 'Cache-Control'], ['dnsdrill', 'DNS records'], ['envdrill', 'Build or run time?'], ['deploycmd', 'Deploy commands']];
 function viewPractice(tab) {
   tab = tab || 'play';
   app.innerHTML = '<div class="wrap" style="max-width:900px"><h1 style="font-size:40px">Practice room</h1>' +
@@ -5628,11 +5645,12 @@ function viewPractice(tab) {
   if (tab === 'twplay') { twPlay(host); return; }
   if (tab === 'sqlplay') { sqlPlay(host); return; }
   if (tab === 'pgplay') { pgPlay(host); return; }
+  if (tab === 'deploycmd') { deployCmdDrill(host); return; }
   if (tab === 'twdrill') drill(host, 'twdrill', 'Name that utility', 'Type the Tailwind class that generates this CSS (generated by Tailwind 4.3.5, theme values resolved).', () => {
     const x = TW_DRILL[Math.floor(Math.random() * TW_DRILL.length)];
     return { q: x[0], check: a => x[2].includes(a.trim().replace(/^\./, '')), ans: x[1], work: x[2].length > 1 ? 'Also accepted: ' + x[2].filter(c => c !== x[1]).join(', ') + '.' : 'Check it in the Class inspector tab.' };
   });
-  if (['eventloop', 'coerce', 'arrays', 'narrow', 'tserr', 'utility', 'rerender', 'hookdrill', 'renderdrill', 'routes', 'rscdrill', 'cachedrill', 'twinspect', 'turbograph', 'turbofilter', 'turbocache', 'joinviz', 'sqlpredict', 'sqlplans', 'injection', 'prismatrans', 'pgerror', 'hashlab', 'cookieflags', 'authcodes', 'authhole'].includes(tab)) { host.innerHTML = '<div class="widget" data-widget="' + tab + '"></div>'; initWidgets(host); return; }
+  if (['eventloop', 'coerce', 'arrays', 'narrow', 'tserr', 'utility', 'rerender', 'hookdrill', 'renderdrill', 'routes', 'rscdrill', 'cachedrill', 'twinspect', 'turbograph', 'turbofilter', 'turbocache', 'joinviz', 'sqlpredict', 'sqlplans', 'injection', 'prismatrans', 'pgerror', 'hashlab', 'cookieflags', 'authcodes', 'authhole', 'cachehdr', 'dnsdrill', 'envdrill'].includes(tab)) { host.innerHTML = '<div class="widget" data-widget="' + tab + '"></div>'; initWidgets(host); return; }
   if (tab === 'typeofdrill') drill(host, 'typeofdrill', 'What does typeof return?', 'Type the string typeof gives, for example number or object.', () => {
     const e = TYPEOF_DRILL[Math.floor(Math.random() * TYPEOF_DRILL.length)], r = new Function('return typeof (' + e + ')')();
     return { q: 'typeof ' + e, check: a => normAns(a) === r, ans: r, work: e === 'null' ? 'typeof null is "object": a bug from 1995 that can never be fixed without breaking the web.' : (/^\[|^\{|Date|Map|Math|JSON/.test(e) ? 'Arrays, plain objects and most built-ins are "object". Use Array.isArray() to detect arrays.' : 'typeof ' + e + ' → "' + r + '"') };
@@ -5719,6 +5737,9 @@ function initWidgets(root) {
     if (t === 'cookieflags') cookieFlagsWidget(w);
     if (t === 'authcodes') authCodesWidget(w);
     if (t === 'authhole') authHoleWidget(w);
+    if (t === 'cachehdr') cacheHeaderWidget(w);
+    if (t === 'dnsdrill') dnsDrillWidget(w);
+    if (t === 'envdrill') envDrillWidget(w);
   });
   // tabs of alternatives, synced across the page by key
   $$('.vtabs button[data-v]', root).forEach(b => b.addEventListener('click', () => { S.tab = b.dataset.v; Store.save(); syncTabs(root); }));
@@ -7774,6 +7795,138 @@ function authHoleWidget(w) {
     it => ({ opts: HOLE_CATS.map(esc), a: it.a }));
 }
 
+
+/* ---------- Volume 11 tools: Cache-Control explainer, DNS record drill, build or run time (recorded), deployment commands ---------- */
+const CC_PRESETS = [
+  ['Next.js /_next/static file', 'public, max-age=31536000, immutable'],
+  ['Next.js static page', 's-maxage=31536000'],
+  ['Next.js dynamic page', 'private, no-cache, no-store, max-age=0, must-revalidate'],
+  ['Public product list API', 'public, s-maxage=60, stale-while-revalidate=300'],
+  ['Cart API (wrong)', 'public, s-maxage=60'],
+  ['Cart API (right)', 'private, no-store'],
+  ['Revalidate every time', 'no-cache'],
+  ['No header (a Route Handler)', '']
+];
+function ccParse(h) {
+  const d = {};
+  String(h).toLowerCase().split(',').map(x => x.trim()).filter(Boolean).forEach(x => { const [k, v] = x.split('='); d[k.trim()] = v === undefined ? true : (isNaN(+v) ? v.replace(/"/g, '') : +v); });
+  return d;
+}
+function ccDur(s) {
+  if (s === 0) return '0 s (stale at once)';
+  if (s < 120) return s + ' s';
+  if (s < 7200) return Math.round(s / 60) + ' min';
+  if (s < 172800) return Math.round(s / 3600) + ' h';
+  if (s < 63072000) return Math.round(s / 86400) + ' days';
+  return Math.round(s / 31536000) + ' year' + (s >= 63072000 ? 's' : '');
+}
+function cacheHeaderWidget(w) {
+  const sid = uid('cc');
+  w.innerHTML = '<h4>Cache-Control explainer</h4><p class="hint">Type a Cache-Control header (or pick a preset) and see what a browser and a shared cache such as a CDN may do with the response, following HTTP caching (RFC 9111).</p>' +
+    '<div class="nx-chips">' + CC_PRESETS.map((p, i) => '<button type="button" class="chip" data-i="' + i + '">' + esc(p[0]) + '</button>').join('') + '</div>' +
+    '<label class="field-in" for="' + sid + '"><span>Cache-Control:</span><input id="' + sid + '" type="text" spellcheck="false" autocomplete="off" value="' + esc(CC_PRESETS[3][1]) + '"></label>' +
+    '<label class="cf-chk"><input type="checkbox" class="cc-personal"> The response contains one user\u2019s data (a cart, an account page)</label><div class="cc-out" aria-live="polite"></div>';
+  const inp = $('#' + sid, w), out = $('.cc-out', w), personal = $('.cc-personal', w);
+  const calc = () => {
+    const d = ccParse(inp.value), notes = [];
+    const unknown = Object.keys(d).filter(k => !['public', 'private', 'no-store', 'no-cache', 'max-age', 's-maxage', 'stale-while-revalidate', 'stale-if-error', 'must-revalidate', 'proxy-revalidate', 'immutable', 'no-transform', 'must-understand'].includes(k));
+    let browser, shared;
+    if (d['no-store']) { browser = ['bad', 'Does not store it']; shared = ['bad', 'Does not store it']; }
+    else {
+      const bAge = typeof d['max-age'] === 'number' ? d['max-age'] : null;
+      const sAge = typeof d['s-maxage'] === 'number' ? d['s-maxage'] : bAge;
+      const fresh = (a) => d['no-cache'] ? 'stores it, but revalidates with the server before every use' : a === null ? 'may store it; freshness left to its own heuristics (often not cached)' : 'stores it, fresh for ' + ccDur(a);
+      browser = ['good', 'Browser ' + fresh(bAge)];
+      if (d['private']) shared = ['bad', 'Must not store it (private)'];
+      else if (d['public'] || typeof d['s-maxage'] === 'number' || typeof d['max-age'] === 'number' || d['no-cache']) shared = ['good', 'CDN ' + fresh(sAge)];
+      else shared = ['warn', 'No explicit permission or lifetime: most CDNs will not cache it (defaults vary by provider)'];
+      if (d['stale-while-revalidate'] && !d['no-cache']) notes.push('After it goes stale, a cache may keep serving it for ' + ccDur(d['stale-while-revalidate']) + ' while it fetches a fresh copy in the background.');
+      if (d['immutable']) notes.push('immutable: the browser will not even revalidate on reload while it is fresh. Only for URLs whose content never changes, such as content-hashed file names.');
+      if (d['must-revalidate']) notes.push('must-revalidate: once stale, it must not be served without checking with the server.');
+      if (typeof d['s-maxage'] === 'number' && typeof d['max-age'] !== 'number') notes.push('s-maxage applies only to shared caches; the browser gets no lifetime and will revalidate or use heuristics.');
+    }
+    if (!inp.value.trim()) notes.push('No header at all: what happens depends on each cache\u2019s defaults. Next.js Route Handlers send none, so set one explicitly.');
+    if (d['public'] && d['private']) notes.push('public and private together contradict each other; private wins in practice. Pick one.');
+    if (unknown.length) notes.push('Unknown directive(s): ' + unknown.join(', ') + '. Caches ignore them.');
+    let warn = '';
+    if (personal.checked && shared[0] === 'good') warn = '<div class="sql-err"><b>Danger:</b> a shared cache may store this personal response and serve it to other visitors. Use <code>private, no-store</code>.</div>';
+    else if (personal.checked && browser[0] === 'good' && !d['private']) warn = '<div class="sql-err"><b>Careful:</b> mark personal responses <code>private</code> (or <code>no-store</code>) so no shared cache keeps them.</div>';
+    out.innerHTML = '<div class="tbl"><table class="t cf-t"><thead><tr><th>Cache</th><th>What it may do</th></tr></thead><tbody>' +
+      '<tr><td>The visitor\u2019s browser</td><td class="cf-' + browser[0] + '">' + esc(browser[1]) + '</td></tr>' +
+      '<tr><td>A CDN or other shared cache</td><td class="cf-' + shared[0] + '">' + esc(shared[1]) + '</td></tr></tbody></table></div>' +
+      warn + (notes.length ? '<ul class="hl-notes">' + notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul>' : '');
+  };
+  $$('.chip', w).forEach(b => b.addEventListener('click', () => { inp.value = CC_PRESETS[+b.dataset.i][1]; personal.checked = /Cart/.test(CC_PRESETS[+b.dataset.i][0]); calc(); }));
+  inp.addEventListener('input', calc); personal.addEventListener('change', calc); calc();
+}
+
+const DNS_TYPES = ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'CAA', 'NS', 'ALIAS / ANAME', 'PTR'];
+const DNS_DRILL = [
+  ['Point myshop.example at your server\u2019s IPv4 address 203.0.113.10', 'A', 'An A record maps a name to an IPv4 address.'],
+  ['Point myshop.example at the server\u2019s IPv6 address 2001:db8::10', 'AAAA', 'AAAA is the IPv6 equivalent of A.'],
+  ['Make www.myshop.example an alias of myshop.example', 'CNAME', 'A CNAME on a subdomain makes it an alias of another name.'],
+  ['Make the bare domain myshop.example follow a platform\u2019s hostname (e.g. a load balancer name)', 'ALIAS / ANAME', 'A CNAME is not allowed at the apex; providers offer ALIAS, ANAME or CNAME flattening (or give you A records).'],
+  ['Receive email sent to orders@myshop.example', 'MX', 'MX records name the mail servers for the domain, with priorities.'],
+  ['Publish SPF: which servers may send email as myshop.example', 'TXT', 'SPF is a TXT record starting with v=spf1.'],
+  ['Publish a DMARC policy for myshop.example', 'TXT', 'DMARC is a TXT record at _dmarc.myshop.example.'],
+  ['Prove to Google Search Console that you own the domain', 'TXT', 'Verification tokens are usually TXT records.'],
+  ['Allow only Let\u2019s Encrypt to issue certificates for the domain', 'CAA', 'CAA lists the certificate authorities allowed to issue.'],
+  ['Hand shop.client.example over to another DNS provider\u2019s nameservers', 'NS', 'NS records delegate a (sub)domain to other nameservers.'],
+  ['Give every preview, pr-1.preview.myshop.example, pr-2… the server\u2019s IPv4 address with one record', 'A', 'A wildcard A record: *.preview.myshop.example.'],
+  ['Make 203.0.113.10 resolve back to mail.myshop.example (reverse DNS, important for sending mail)', 'PTR', 'PTR records live in the reverse zone, usually set in your hosting provider\u2019s panel.'],
+  ['Point api.myshop.example at a hosted service that gave you the hostname myapp.up.railway.app', 'CNAME', 'Subdomain to a provider\u2019s hostname: a CNAME.']
+];
+function dnsDrillWidget(w) {
+  mcDrill(w, 'dnsdrill', 'Which DNS record?', 'Pick the record type you would create.', DNS_DRILL.map(x => ({ c: ['// ' + x[0]], a: x[1], why: x[2] })),
+    it => ({ opts: DNS_TYPES.map(esc), a: DNS_TYPES.indexOf(it.a) }));
+}
+
+/* Recorded from a real next build (Next.js 16.5.3): built with NEXT_PUBLIC_SHOP_NAME=BuildName SHOP_SECRET=build-secret,
+   started with NEXT_PUBLIC_SHOP_NAME=RuntimeName SHOP_SECRET=runtime-secret (and a second build without NEXT_PUBLIC_SHOP_NAME). */
+const ENV_OPTS = ['the build-time value', 'the run-time value', 'undefined', 'an empty value'];
+const ENV_DRILL = [
+  { c: ['// Client Component (in the browser)', 'process.env.NEXT_PUBLIC_SHOP_NAME'], a: 0, why: 'NEXT_PUBLIC_* values are written into the JavaScript at build time: it showed BuildName.' },
+  { c: ['// Client Component (in the browser)', 'process.env.SHOP_SECRET'], a: 2, why: 'Non-public variables never reach the browser: undefined.' },
+  { c: ['// static page (○), Server Component', 'process.env.SHOP_SECRET'], a: 0, why: 'A static page is rendered during the build, so it showed build-secret, and the value sat in the generated static.html.' },
+  { c: ['// dynamic page (ƒ, await connection()), Server Component', 'process.env.SHOP_SECRET'], a: 1, why: 'Dynamic pages render per request and read the environment then: runtime-secret.' },
+  { c: ['// dynamic page (ƒ), Server Component', 'process.env.NEXT_PUBLIC_SHOP_NAME', '// the build had NEXT_PUBLIC_SHOP_NAME set'], a: 0, why: 'A NEXT_PUBLIC_* value present at build time is replaced in server code too: BuildName.' },
+  { c: ['// dynamic page (ƒ), Server Component', "process.env['SHOP_' + 'SECRET']"], a: 1, why: 'A computed name is read at run time like any non-public variable: runtime-secret.' },
+  { c: ['// Client Component (in the browser)', 'process.env.NEXT_PUBLIC_SHOP_NAME', '// the build did NOT have it; the server has RuntimeName'], a: 2, why: 'Recorded with a second build: undefined in the browser, forever, in that artifact.' },
+  { c: ['// dynamic page (ƒ), Server Component', 'process.env.NEXT_PUBLIC_SHOP_NAME', '// the build did NOT have it; the server has RuntimeName'], a: 1, why: 'Recorded: not replaced (nothing to replace at build time), so the server read RuntimeName. Browser and server now disagree.' },
+  { c: ['// static page (○), Server Component', 'process.env.NEXT_PUBLIC_SHOP_NAME', '// the build did NOT have it'], a: 3, why: 'Recorded: the page was rendered at build time with nothing there, so it printed an empty value.' },
+  { c: ['# Dockerfile builds the app without passing NEXT_PUBLIC_SHOP_NAME', '# docker run -e NEXT_PUBLIC_SHOP_NAME=RuntimeName my-shop-web', '// Client Component reads process.env.NEXT_PUBLIC_SHOP_NAME'], a: 2, why: 'Same as building without it: the browser code has undefined baked in. Pass it as a build argument (ARG) instead.' }
+];
+function envDrillWidget(w) {
+  mcDrill(w, 'envdrill', 'Build time or run time?', 'my-shop was built with NEXT_PUBLIC_SHOP_NAME=BuildName and SHOP_SECRET=build-secret, then started with NEXT_PUBLIC_SHOP_NAME=RuntimeName and SHOP_SECRET=runtime-secret. What does the code see? Every answer was recorded from a real Next.js 16.5 build.',
+    ENV_DRILL, it => ({ ask: 'It sees:', opts: ENV_OPTS.map(esc), a: it.a }));
+}
+
+const DEPLOY_CMDS = [
+  ['Build the Docker image in the current folder and tag it my-shop-web:1.0.0', ['docker build -t my-shop-web:1.0.0 .', 'docker build . -t my-shop-web:1.0.0', 'docker buildx build -t my-shop-web:1.0.0 .']],
+  ['Build only the migrator stage of the Dockerfile, tagged my-shop-migrate:1.0.0', ['docker build --target migrator -t my-shop-migrate:1.0.0 .', 'docker build -t my-shop-migrate:1.0.0 --target migrator .']],
+  ['Start every service in compose.yaml in the background', ['docker compose up -d', 'docker compose up --detach']],
+  ['Replace only the web-a service and wait until it is healthy, without touching its dependencies', ['docker compose up -d --no-deps --wait web-a', 'docker compose up --no-deps -d --wait web-a', 'docker compose up --wait --no-deps -d web-a', 'docker compose up -d --wait --no-deps web-a']],
+  ['Run the migrate service once and remove its container afterwards', ['docker compose run --rm migrate']],
+  ['Follow the logs of the web-a service', ['docker compose logs -f web-a', 'docker compose logs --follow web-a']],
+  ['Open a shell inside the running container named web', ['docker exec -it web sh', 'docker exec -it web /bin/sh']],
+  ['Remove unused images to free disk space, without asking for confirmation', ['docker image prune -f', 'docker image prune --force']],
+  ['Show which images, containers and volumes use disk space', ['docker system df']],
+  ['Reload Caddy\u2019s configuration inside the caddy service, without downtime', ['docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile']],
+  ['Ask the public resolver 1.1.1.1 for the A record of myshop.example, short output', ['dig @1.1.1.1 myshop.example A +short', 'dig @1.1.1.1 myshop.example +short', 'dig myshop.example A +short @1.1.1.1']],
+  ['Request /api/health over HTTPS from a new server before DNS points to it (its IP is 203.0.113.20)', ['curl --resolve myshop.example:443:203.0.113.20 https://myshop.example/api/health', 'curl https://myshop.example/api/health --resolve myshop.example:443:203.0.113.20']],
+  ['Deploy the current folder to Vercel production', ['vercel --prod', 'vercel deploy --prod']],
+  ['Point Vercel production back at the previous deployment', ['vercel rollback']],
+  ['Prune the monorepo to the web app and its dependencies for a Docker build', ['turbo prune web --docker', 'pnpm turbo prune web --docker', 'npx turbo prune web --docker', 'pnpm dlx turbo prune web --docker']],
+  ['Dump the myshop database from the db service in custom format to myshop.dump', ['docker compose exec -T db pg_dump -U myshop -Fc myshop > myshop.dump', 'docker compose exec -T db pg_dump -Fc -U myshop myshop > myshop.dump']]
+];
+const deployNorm = s => s.trim().replace(/\s+/g, ' ').replace(/^sudo /, '');
+function deployCmdDrill(host) {
+  drill(host, 'deploycmd', 'Type the command', 'Docker, Compose, Caddy, DNS and Vercel commands from this volume. Flags in a different order are accepted where listed.', () => {
+    const x = DEPLOY_CMDS[Math.floor(Math.random() * DEPLOY_CMDS.length)];
+    return { q: x[0], check: a => x[1].some(c => deployNorm(c) === deployNorm(a)), ans: x[1][0], work: x[1].length > 1 ? 'Also accepted: ' + x[1].slice(1).join(' · ') : '' };
+  });
+}
+
 const UT_BASE = "type User = {\n  id: number;\n  name: string;\n  email: string;\n  password: string;\n  role?: 'admin' | 'member';\n};\n\ndeclare function getUser(id: number): Promise<User>;\ndeclare function updateUser(id: number, data: Partial<User>): Promise<User>;";
 const UT = [
   ['Partial<User>', "{\n  id?: number;\n  name?: string;\n  email?: string;\n  password?: string;\n  role?: 'admin' | 'member';\n}", 'Every property becomes optional. Used for update forms and PATCH bodies.'],
@@ -7888,6 +8041,7 @@ route();
     ['book8.js', typeof BOOK8_LESSONS !== 'undefined'],
     ['book9.js', typeof BOOK9_LESSONS !== 'undefined'],
     ['book10.js', typeof BOOK10_LESSONS !== 'undefined'],
+    ['book11.js', typeof BOOK11_LESSONS !== 'undefined'],
     ['react-runtime.js', typeof REACT_RT !== 'undefined'],
     ['tw-runtime.js', typeof TW_RT !== 'undefined'],
     ['app.js', typeof BOOKS !== 'undefined']
