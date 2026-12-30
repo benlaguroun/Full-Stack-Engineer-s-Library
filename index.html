@@ -898,6 +898,20 @@ article.lesson .unlock-vols { grid-template-columns: repeat(auto-fill, minmax(22
 .jv-out { overflow-x: auto; min-width: 0; }
 @media (max-width: 420px) { .jv-t th, .jv-t td { padding: 3px 6px; font-size: 12px; } .sql-btns .btn { padding: 6px 10px; } }
 
+/* ---------- Volume 9: live pg editors and tools ---------- */
+.pg-console { margin: 0; background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font: 13px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow: auto; }
+.pg-console .pg-err { color: var(--bad); }
+.pg-console .pg-dim { color: var(--muted); font-style: italic; }
+.pgplay .nx-chips { margin-bottom: 10px; }
+.inj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-top: 14px; }
+.inj-col { min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.inj-col h5 { margin: 0 0 8px; font-size: 14px; }
+.inj-col.bad h5 { color: var(--bad); }
+.inj-col.good h5 { color: var(--ok); }
+.inj-col .sql-tbl, .inj-col .sql-err { margin-top: 8px; }
+.inj-ok { color: var(--ok); font-weight: 600; }
+.mc-opt code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; }
+
 </style>
 </head>
 <body>
@@ -1327,10 +1341,28 @@ const D = (() => {
       '<div class="sql-out" aria-live="polite">' + (rec ? sqlResult(rec) + '<p class="sql-note">Result recorded with PostgreSQL 19. Edit the query and press Run (Ctrl+Enter) to run it live.</p>' : '<p class="sql-note">Press Run (Ctrl+Enter) to run this on PostgreSQL 19.</p>') + '</div></div>';
   }
 
-  return { topo, seq, flow, fields, tree, code, tabs, play, highlight, esc, icon, wrap, ph, sqlResult, sqlbox };
+  /* ---- live pg editor: D.pgbox(key, code, {seed}) — TypeScript run against a pg 8.23 look-alike over PostgreSQL 19.
+     The output shown first was recorded by parts/b9/gen.mjs (B9_PG). ---- */
+  function pgConsole(lines) {
+    if (!lines || !lines.length) return '<pre class="pg-console"><span class="pg-dim">(no output)</span></pre>';
+    return '<pre class="pg-console">' + lines.map(l => '<span class="' + (l.t === 'err' ? 'pg-err' : 'pg-log') + '">' + esc(l.s) + '</span>').join('\n') + '</pre>';
+  }
+  function pgbox(key, code, o) {
+    o = o || {};
+    const rec = (typeof B9_PG !== 'undefined' && B9_PG[key]) || null;
+    const lines = code.split('\n').length;
+    return '<div class="widget sqlbox pgbox" data-widget="pg" data-seed="' + (o.seed || 'shop') + '">' +
+      '<div class="sql-bar"><span class="sql-label">TypeScript · pg · PostgreSQL 19 · my-shop</span><span class="sql-btns">' +
+      '<button type="button" class="btn sql-reset" title="Restore the original code">Reset</button><button type="button" class="btn primary sql-run">Run ▶</button></span></div>' +
+      '<textarea class="sql-in pg-in" spellcheck="false" autocapitalize="off" autocomplete="off" rows="' + Math.min(Math.max(lines, 3), 34) + '" aria-label="TypeScript code">' + esc(code) + '</textarea>' +
+      '<textarea hidden class="sql-orig">' + esc(code) + '</textarea>' +
+      '<div class="sql-out" aria-live="polite">' + (rec ? pgConsole(rec) + '<p class="sql-note">Output recorded with PostgreSQL 19. Edit the code and press Run (Ctrl+Enter) to run it live.</p>' : '<p class="sql-note">Press Run (Ctrl+Enter) to run this against PostgreSQL 19.</p>') + '</div></div>';
+  }
+
+  return { topo, seq, flow, fields, tree, code, tabs, play, highlight, esc, icon, wrap, ph, sqlResult, sqlbox, pgConsole, pgbox };
 })();
 /* Short aliases used inside lesson bodies */
-const C = D.code, T = D.tabs, P = D.play, PH = D.ph, Q = D.sqlbox;
+const C = D.code, T = D.tabs, P = D.play, PH = D.ph, Q = D.sqlbox, PG = D.pgbox;
 
 </script>
 <script>
@@ -5126,6 +5158,22 @@ const BOOK8_LESSONS = [
 ];
 </script>
 <script>
+/* book9.js */
+/* Volume 9: outline only. The lessons are in the full edition. */
+const BOOK9_LESSONS = [
+  { id: 'b9-l1', title: 'From your code to PostgreSQL', minutes: 24, summary: 'What a database driver does, the PostgreSQL wire protocol, simple and extended queries, where pg, Prisma 7 and Prisma 8 sit, and how to choose between raw SQL and an ORM', locked: true },
+  { id: 'b9-l2', title: 'pg: Pool, Client and results', minutes: 28, summary: 'One Pool per app, pool options and events, Client for scripts, the result object, typing rows, and how PostgreSQL types arrive in JavaScript (why count is a string)', locked: true },
+  { id: 'b9-l3', title: 'Parameters and SQL injection', minutes: 26, summary: 'Passing every value as a parameter, arrays with = ANY, JSON values, what an injection attack actually does (live), dynamic column names with allowlists and escapeIdentifier, and why ORMs are safe by default', locked: true },
+  { id: 'b9-l4', title: 'Transactions, errors and advanced pg', minutes: 30, summary: 'Transactions on one client with a reusable helper, row locks, PostgreSQL error codes and friendly messages, streaming with cursors, LISTEN/NOTIFY, COPY, timeouts, and pg in serverless', locked: true },
+  { id: 'b9-l5', title: 'Prisma 7 and Prisma 8: setup', minutes: 26, summary: 'The two Prisma generations, what changed in Prisma 8 (data contract, no generate, new query API), and setting each one up in packages/db with prisma.config.ts and a client file', locked: true },
+  { id: 'b9-l6', title: 'Modelling my-shop in Prisma', minutes: 32, summary: 'Models, fields and types, @map/@@map to snake_case tables, relations (one-to-many, self, composite keys), enums, JSON and arrays, indexes and checks, and the DateTime time-zone trap in Prisma 7', locked: true },
+  { id: 'b9-l7', title: 'Migrations and seeding', minutes: 28, summary: 'Turning schema changes into database changes: migrate dev and deploy (Prisma 7), migration plan, db migrate and db update (Prisma 8), editing migrations, drift, safe changes in production, and seed scripts', locked: true },
+  { id: 'b9-l8', title: 'Reading data with Prisma', minutes: 32, summary: 'Finding one and many records, filters and combinators, choosing fields, related records, counts and aggregates, offset and cursor pagination, the SQL each generation sends, and the N+1 problem', locked: true },
+  { id: 'b9-l9', title: 'Writing data and transactions', minutes: 32, summary: 'Creating records with nested children, atomic updates, upserts (and Prisma 8\u2019s conflict target), safe deletes, interactive transactions and row locks, raw SQL, and handling unique and foreign key errors', locked: true },
+  { id: 'b9-l10', title: 'packages/db in the monorepo', minutes: 30, summary: 'Building a shared @repo/db package: one client per process, data-access functions, exports, Turborepo tasks for generate and emit, environment variables, query logging, using it from Next.js, choosing pg or Prisma, common mistakes and a capstone', locked: true }
+];
+</script>
+<script>
 /* app.js */
 /* ============ Library data ============ */
 /* A volume's lessons come from src/bookN.js. Volumes without a file yet show their planned chapters. */
@@ -5171,11 +5219,11 @@ const BOOKS = [
     outcomes: ['Design tables with the right types and constraints', 'Write JOINs, aggregates, CTEs and window functions', 'Read query plans and make slow queries fast with indexes', 'Prevent lost updates with transactions and row locks', 'Use JSONB and built-in full-text search where they fit', 'Run a safe local setup with backups, roles and .env files'],
     chips: ['PostgreSQL 19', 'Live SQL editors', 'Postgres.app & Docker'],
     plan: ['Relational thinking and ACID', 'Data types and creating tables', 'INSERT, UPDATE, DELETE and SELECT', 'JOINs and aggregation', 'Subqueries, CTEs and window functions', 'Indexes and EXPLAIN ANALYZE', 'Transactions, locking and constraints', 'JSONB and full-text search', 'psql, roles, backup and restore', 'Postgres.app, .env and the daily loop'] },
-  { n: 9, title: 'pg & Prisma', tag: 'Talking to the database', tech: 'pg · Prisma 7 & 8',
-    lead: 'Two ways to reach PostgreSQL from TypeScript. The pg driver: the wire protocol, pools, parameterized queries, transactions, streaming and LISTEN/NOTIFY. Then Prisma, with every example shown in Prisma 7 and the new Prisma 8 side by side: schema, relations, migrations, queries, transactions and the repository pattern.',
-    outcomes: ['Use pg pools and parameterized queries safely', 'Prevent SQL injection for good', 'Model data and relations with Prisma', 'Write queries in Prisma 7 and Prisma 8', 'Choose pg or Prisma for each job'],
-    chips: ['pg 8', 'Prisma ORM 7', 'Prisma ORM 8'],
-    plan: ['pg: the driver, Client and Pool', 'Parameterized queries and SQL injection', 'Transactions, errors, streaming and LISTEN/NOTIFY', 'Prisma schemas in Prisma 7 and 8', 'Relations, indexes, migrations and seeding', 'Queries in Prisma 7 and 8, side by side', 'Pagination, aggregation, transactions and raw SQL', 'packages/database and the repository pattern'] },
+  { n: 9, title: 'pg & Prisma', tag: 'Talking to the database', tech: 'pg 8.23 · Prisma 7 & 8',
+    lead: 'Two ways to reach PostgreSQL from TypeScript, with live editors that run pg code against PostgreSQL 19 in your browser. The pg driver: the wire protocol, pools, result types, parameters and a real SQL injection attack, transactions, error codes, cursors and LISTEN/NOTIFY. Then Prisma, with every example in Prisma 7 and the new Prisma 8 side by side: setup, the my-shop schema, migrations and seeding, reading and writing, transactions and raw SQL, and a shared packages/db in the monorepo. Every Prisma snippet was type-checked and run with Prisma 7.10.1 and 8.0.1, and the SQL shown is what each sent.',
+    outcomes: ['Use pg pools, parameters and transactions correctly', 'Prevent SQL injection for good', 'Model my-shop in schema.prisma and contract.prisma', 'Migrate and seed safely in both generations', 'Read and write data without N+1 queries or lost updates', 'Build a shared @repo/db package for the monorepo'],
+    chips: ['pg 8.23', 'Prisma 7 & Prisma 8', 'Live pg editors'],
+    plan: ['From your code to PostgreSQL', 'pg: Pool, Client and results', 'Parameters and SQL injection', 'Transactions, errors and advanced pg', 'Prisma 7 and Prisma 8: setup', 'Modelling my-shop in Prisma', 'Migrations and seeding', 'Reading data with Prisma', 'Writing data and transactions', 'packages/db in the monorepo'] },
   { n: 10, title: 'Authentication', tag: 'better-auth', tech: 'better-auth 1.7',
     lead: 'Logins done properly: why home-made auth is dangerous, password hashing, sessions and cookies, CSRF and XSS, then better-auth from install to launch: schema, sign up and sign in, protecting pages, routes and proxy.ts, roles, email verification, password reset, OAuth and session management.',
     outcomes: ['Explain sessions, cookies, CSRF and XSS', 'Set up better-auth with Prisma and Next.js', 'Protect pages, APIs and routes correctly', 'Add roles, OAuth and email flows', 'Pass a security checklist before launch'],
@@ -5523,7 +5571,8 @@ const PRACTICE_TABS = [['play', 'Playground'], ['spec', 'Specificity'], ['box', 
   ['routes', 'Route explorer'], ['rscdrill', 'Server or Client?'], ['cachedrill', 'Which cache?'],
   ['twplay', 'Tailwind playground'], ['twinspect', 'Class inspector'], ['twdrill', 'Name that utility'],
   ['turbograph', 'Task graph'], ['turbofilter', 'Filter explorer'], ['turbocache', 'Hit or miss?'], ['turbodrill', 'Turbo commands'],
-  ['sqlplay', 'SQL playground'], ['joinviz', 'JOIN visualiser'], ['sqlpredict', 'Predict the result'], ['sqlplans', 'Which plan?']];
+  ['sqlplay', 'SQL playground'], ['joinviz', 'JOIN visualiser'], ['sqlpredict', 'Predict the result'], ['sqlplans', 'Which plan?'],
+  ['pgplay', 'pg playground'], ['injection', 'Injection lab'], ['prismatrans', 'Prisma 7 → 8'], ['pgerror', 'Error codes']];
 function viewPractice(tab) {
   tab = tab || 'play';
   app.innerHTML = '<div class="wrap" style="max-width:900px"><h1 style="font-size:40px">Practice room</h1>' +
@@ -5549,11 +5598,12 @@ function viewPractice(tab) {
   if (tab === 'reactplay') { reactPlay(host); return; }
   if (tab === 'twplay') { twPlay(host); return; }
   if (tab === 'sqlplay') { sqlPlay(host); return; }
+  if (tab === 'pgplay') { pgPlay(host); return; }
   if (tab === 'twdrill') drill(host, 'twdrill', 'Name that utility', 'Type the Tailwind class that generates this CSS (generated by Tailwind 4.3.5, theme values resolved).', () => {
     const x = TW_DRILL[Math.floor(Math.random() * TW_DRILL.length)];
     return { q: x[0], check: a => x[2].includes(a.trim().replace(/^\./, '')), ans: x[1], work: x[2].length > 1 ? 'Also accepted: ' + x[2].filter(c => c !== x[1]).join(', ') + '.' : 'Check it in the Class inspector tab.' };
   });
-  if (['eventloop', 'coerce', 'arrays', 'narrow', 'tserr', 'utility', 'rerender', 'hookdrill', 'renderdrill', 'routes', 'rscdrill', 'cachedrill', 'twinspect', 'turbograph', 'turbofilter', 'turbocache', 'joinviz', 'sqlpredict', 'sqlplans'].includes(tab)) { host.innerHTML = '<div class="widget" data-widget="' + tab + '"></div>'; initWidgets(host); return; }
+  if (['eventloop', 'coerce', 'arrays', 'narrow', 'tserr', 'utility', 'rerender', 'hookdrill', 'renderdrill', 'routes', 'rscdrill', 'cachedrill', 'twinspect', 'turbograph', 'turbofilter', 'turbocache', 'joinviz', 'sqlpredict', 'sqlplans', 'injection', 'prismatrans', 'pgerror'].includes(tab)) { host.innerHTML = '<div class="widget" data-widget="' + tab + '"></div>'; initWidgets(host); return; }
   if (tab === 'typeofdrill') drill(host, 'typeofdrill', 'What does typeof return?', 'Type the string typeof gives, for example number or object.', () => {
     const e = TYPEOF_DRILL[Math.floor(Math.random() * TYPEOF_DRILL.length)], r = new Function('return typeof (' + e + ')')();
     return { q: 'typeof ' + e, check: a => normAns(a) === r, ans: r, work: e === 'null' ? 'typeof null is "object": a bug from 1995 that can never be fixed without breaking the web.' : (/^\[|^\{|Date|Map|Math|JSON/.test(e) ? 'Arrays, plain objects and most built-ins are "object". Use Array.isArray() to detect arrays.' : 'typeof ' + e + ' → "' + r + '"') };
@@ -5632,6 +5682,10 @@ function initWidgets(root) {
     if (t === 'joinviz') joinVizWidget(w);
     if (t === 'sqlpredict') sqlPredictWidget(w);
     if (t === 'sqlplans') sqlPlanWidget(w);
+    if (t === 'pg') pgWidget(w);
+    if (t === 'injection') injectionWidget(w);
+    if (t === 'prismatrans') prismaTransWidget(w);
+    if (t === 'pgerror') pgErrorWidget(w);
   });
   // tabs of alternatives, synced across the page by key
   $$('.vtabs button[data-v]', root).forEach(b => b.addEventListener('click', () => { S.tab = b.dataset.v; Store.save(); syncTabs(root); }));
@@ -7264,6 +7318,301 @@ function sqlPlanWidget(w) {
     it => ({ ask: 'Top scan node on orders:', opts: SQL_PLAN_OPTS.map(esc), a: SQL_PLAN_OPTS.indexOf(it.a) }));
 }
 
+/* ---------- Volume 9: a node-postgres (pg 8.23) look-alike over PGlite, for the live pg editors ----------
+   pgShim(getDb) returns the module the editors import as 'pg'. It mirrors the parts of pg the lessons use:
+   Pool / Client with query(text, values) or query({ text, values, rowMode, name }), connect()/release(),
+   end(), events, totalCount/idleCount/waitingCount, escapeIdentifier/escapeLiteral, types.setTypeParser
+   and DatabaseError. Like pg, a query without values goes through the simple protocol (several statements
+   allowed); with values it is one prepared statement. Like pg, int8 (count, sum) arrives as a string and
+   numeric as a string. Recorded outputs come from running the same shim in Node (parts/b9/gen.mjs). */
+function pgShim(getDb) {
+  class DatabaseError extends Error {
+    constructor(e) {
+      super(e.message);
+      this.name = 'error';
+      for (const k of ['severity', 'code', 'detail', 'hint', 'position', 'schema', 'table', 'column', 'dataType', 'constraint']) if (e[k] !== undefined) this[k] = e[k];
+    }
+  }
+  const userParsers = {};
+  const types = { setTypeParser(oid, fn) { userParsers[oid] = typeof fn === 'function' ? fn : arguments[2]; }, getTypeParser(oid) { return userParsers[oid] || (x => x); } };
+  const parsers = () => Object.assign({ 20: x => x }, userParsers);
+  const commandOf = sql => { const m = String(sql).replace(/^(\s|--[^\n]*\n|\/\*[\s\S]*?\*\/)+/, '').match(/^[A-Za-z]+/); return m ? m[0].toUpperCase() : null; };
+  const shape = (r, sql) => {
+    const command = commandOf(sql);
+    const rows = r.rows || [];
+    return { command, rowCount: command === 'SELECT' || command === 'WITH' || command === 'VALUES' || command === 'SHOW' ? rows.length : (r.affectedRows || 0), rows, fields: (r.fields || []).map(f => ({ name: f.name, dataTypeID: f.dataTypeID })) };
+  };
+  const splitStatements = sql => String(sql).split(/;\s*(?=\S)/).filter(s => s.trim());
+  async function run(config, values) {
+    const cfg = typeof config === 'string' ? { text: config, values } : Object.assign({}, config);
+    if (values !== undefined && typeof config !== 'string') cfg.values = values;
+    const db = await getDb();
+    const opts = { parsers: parsers() };
+    if (cfg.rowMode === 'array') opts.rowMode = 'array';
+    try {
+      if (cfg.values && cfg.values.length) {
+        const vals = cfg.values.map(v => (v instanceof Date ? v.toISOString() : v !== null && typeof v === 'object' && !Array.isArray(v) ? JSON.stringify(v) : v));
+        return shape(await db.query(cfg.text, vals, opts), cfg.text);
+      }
+      const res = await db.exec(cfg.text, opts);
+      const stmts = splitStatements(cfg.text);
+      const shaped = res.map((r, i) => shape(r, stmts[i] || cfg.text));
+      return shaped.length === 1 ? shaped[0] : shaped;
+    } catch (e) {
+      if (e && e.code) throw new DatabaseError(e);
+      throw e;
+    }
+  }
+  class Emitter {
+    constructor() { this._h = {}; }
+    on(ev, fn) { (this._h[ev] = this._h[ev] || []).push(fn); return this; }
+    emit(ev, ...a) { (this._h[ev] || []).forEach(fn => fn(...a)); }
+  }
+  class Client extends Emitter {
+    constructor(cfg) { super(); this.config = cfg; this._pool = null; }
+    async connect() { await getDb(); return this; }
+    query(text, values) { return run(text, values); }
+    release() { if (this._pool) { this._pool._active--; this._pool.emit('release', undefined, this); this._pool = null; } }
+    async end() {}
+  }
+  class Pool extends Emitter {
+    constructor(cfg) { super(); this.options = Object.assign({ max: 10, idleTimeoutMillis: 10000 }, cfg || {}); this._opened = 0; this._active = 0; this._ended = false; }
+    get totalCount() { return this._opened; }
+    get idleCount() { return this._opened - this._active; }
+    get waitingCount() { return 0; }
+    async query(text, values) {
+      if (this._ended) throw new Error('Cannot use a pool after calling end on the pool');
+      if (this._opened === 0) { this._opened = 1; this.emit('connect'); }
+      return run(text, values);
+    }
+    async connect() {
+      if (this._ended) throw new Error('Cannot use a pool after calling end on the pool');
+      if (this._active >= this._opened) { this._opened++; this.emit('connect'); }
+      this._active++;
+      const c = new Client(this.options); c._pool = this; this.emit('acquire', c);
+      return c;
+    }
+    async end() { this._ended = true; }
+  }
+  const escapeIdentifier = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const escapeLiteral = s => {
+    let hasBackslash = false, out = "'";
+    for (const ch of String(s)) { if (ch === "'") out += "''"; else if (ch === '\\') { out += '\\\\'; hasBackslash = true; } else out += ch; }
+    out += "'";
+    return hasBackslash ? ' E' + out : out;
+  };
+  const mod = { Pool, Client, DatabaseError, types, escapeIdentifier, escapeLiteral };
+  mod.default = mod;
+  return mod;
+}
+
+/* console.log formatting close to Node's util.inspect, so outputs read like a terminal. */
+function pgInspect(v, depth) {
+  depth = depth || 0;
+  const pad = n => '  '.repeat(n);
+  if (v === null) return 'null';
+  if (v === undefined) return 'undefined';
+  if (typeof v === 'string') return depth ? "'" + v.replace(/'/g, "\\'") + "'" : v;
+  if (typeof v === 'bigint') return v + 'n';
+  if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+  if (typeof v === 'function') return '[Function: ' + (v.name || 'anonymous') + ']';
+  if (v instanceof Date) return isNaN(v) ? 'Invalid Date' : v.toISOString();
+  if (v instanceof Error) return (v.name && v.name !== 'Error' ? v.name : 'Error') + ': ' + v.message;
+  const inner = depth + 1;
+  if (Array.isArray(v)) {
+    if (!v.length) return '[]';
+    const parts = v.map(x => pgInspect(x, inner));
+    const one = '[ ' + parts.join(', ') + ' ]';
+    return one.length <= 72 && !one.includes('\n') ? one : '[\n' + parts.map(p => pad(inner) + p).join(',\n') + '\n' + pad(depth) + ']';
+  }
+  const keys = Object.keys(v);
+  if (!keys.length) return '{}';
+  const parts = keys.map(k => (/^[A-Za-z_$][\w$]*$/.test(k) ? k : "'" + k + "'") + ': ' + pgInspect(v[k], inner));
+  const one = '{ ' + parts.join(', ') + ' }';
+  return one.length <= 72 && !one.includes('\n') ? one : '{\n' + parts.map(p => pad(inner) + p).join(',\n') + '\n' + pad(depth) + '}';
+}
+
+/* Runs an editor's TypeScript/JavaScript with 'pg' (and 'pg-cursor'-free) imports; returns console lines.
+   compile: a TS → CommonJS function (window.__jsx in the browser, Sucrase in Node). */
+async function pgRunCode(code, pgModule, compile) {
+  const lines = [];
+  const log = (...a) => lines.push({ t: 'log', s: a.map(x => pgInspect(x)).join(' ') });
+  const err = (...a) => lines.push({ t: 'err', s: a.map(x => pgInspect(x)).join(' ') });
+  const fakeConsole = { log, info: log, warn: err, error: err, table: x => log(x) };
+  const req = name => {
+    if (name === 'pg') return pgModule;
+    throw new Error("Cannot find module '" + name + "' in this editor (only 'pg' is available here)");
+  };
+  let js;
+  try { js = compile(code); } catch (e) { return [{ t: 'err', s: 'Syntax error: ' + e.message }]; }
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+  const exports = {}, module = { exports };
+  try {
+    const fn = new AsyncFunction('require', 'exports', 'module', 'console', 'process', js);
+    await fn(req, exports, module, fakeConsole, { env: { DATABASE_URL: 'postgresql://localhost:5432/myshop_dev' }, on() {}, exit() {} });
+  } catch (e) {
+    lines.push({ t: 'err', s: 'Uncaught ' + (e && e.code ? 'error [' + e.code + ']: ' + e.message : pgInspect(e)) });
+  }
+  return lines;
+}
+
+/* GENERATED by parts/b9/gen-drills.mjs: error codes recorded on PostgreSQL 19; Prisma 7 codes recorded with Prisma 7.10.1. */
+const PG_ERR = [{"c":["INSERT INTO customers (name, email) VALUES ('Dup', 'ben@example.com');","-- ben@example.com is already registered"],"a":"23505","msg":"duplicate key value violates unique constraint \"customers_email_key\"","why":"unique_violation: the email column has a UNIQUE constraint (customers_email_key). Show \"That email is already registered\".","kind":"pg"},{"c":["INSERT INTO orders (customer_id) VALUES (999);","-- there is no customer 999"],"a":"23503","msg":"insert or update on table \"orders\" violates foreign key constraint \"orders_customer_id_fkey\"","why":"foreign_key_violation: orders.customer_id must point to an existing customer.","kind":"pg"},{"c":["DELETE FROM customers WHERE id = 1;","-- Amina has orders and reviews"],"a":"23503","msg":"update or delete on table \"customers\" violates foreign key constraint \"orders_customer_id_fkey\" on table \"orders\"","why":"foreign_key_violation again: deleting the parent would leave orders pointing nowhere. The default ON DELETE action refuses.","kind":"pg"},{"c":["UPDATE products SET stock = stock - 1 WHERE id = 2;","-- the Atlas 60 has stock 0"],"a":"23514","msg":"new row for relation \"products\" violates check constraint \"products_stock_check\"","why":"check_violation: CHECK (stock >= 0) refused -1. A guarded update (AND stock >= 1) avoids the error and returns rowCount 0 instead.","kind":"pg"},{"c":["INSERT INTO customers (name) VALUES ('No email');","-- email is NOT NULL"],"a":"23502","msg":"null value in column \"email\" of relation \"customers\" violates not-null constraint","why":"not_null_violation: usually a bug in your code; validate input before inserting.","kind":"pg"},{"c":["INSERT INTO reviews (product_id, customer_id, rating, body) VALUES (1, 2, 6, 'Amazing');","-- rating must be 1 to 5"],"a":"23514","msg":"new row for relation \"reviews\" violates check constraint \"reviews_rating_check\"","why":"check_violation: CHECK (rating BETWEEN 1 AND 5).","kind":"pg"},{"c":["SELECT * FROM products WHERE id = 'abc';","-- a text value for an integer column (as $1 = 'abc' would be)"],"a":"22P02","msg":"invalid input syntax for type integer: \"abc\"","why":"invalid_text_representation: \"abc\" cannot be read as an integer. Validate ids (z.coerce.number().int()) before querying.","kind":"pg"},{"c":["SELECT * FROM product;","-- the table is called products"],"a":"42P01","msg":"relation \"product\" does not exist","why":"undefined_table: a typo in a table name, or a migration that has not run on this database.","kind":"pg"},{"c":["SELECT price FROM products;","-- the column is price_cents"],"a":"42703","msg":"column \"price\" does not exist","why":"undefined_column: a typo, or code deployed before its migration.","kind":"pg"},{"c":["BEGIN;","SELECT 1 / 0;","SELECT 1;","-- the second statement runs after an error inside the transaction"],"a":"25P02","msg":"current transaction is aborted, commands ignored until end of transaction block","why":"Division by zero is 22012; after any error, PostgreSQL rejects every statement until ROLLBACK: in_failed_sql_transaction (25P02). Always ROLLBACK in your catch.","kind":"pg"},{"c":["SET statement_timeout = '50ms';","SELECT pg_sleep(1);","-- recorded on PostgreSQL 16 with pg 8.23"],"a":"57014","why":"query_canceled: the server stopped the statement. Investigate the slow query, then show \"Please try again\".","kind":"pg"},{"c":["INSERT INTO order_items (order_id, product_id, quantity, unit_price_cents) VALUES (1, 1, 1, 12900);","-- order 1 already contains product 1"],"a":"23505","msg":"duplicate key value violates unique constraint \"order_items_pkey\"","why":"unique_violation on the composite primary key order_items_pkey (order_id, product_id): increase the quantity instead.","kind":"pg"},{"c":["-- session A: UPDATE products SET stock = stock - 1 WHERE id = 1;","-- session B: UPDATE products SET stock = stock - 1 WHERE id = 3;","-- session A: UPDATE products SET stock = stock - 1 WHERE id = 3;  (waits for B)","-- session B: UPDATE products SET stock = stock - 1 WHERE id = 1;  (waits for A)"],"a":"40P01","why":"deadlock_detected: PostgreSQL cancels one transaction (recorded in Lesson 8.7). Retry it; lock rows in a consistent order to avoid it.","kind":"pg"},{"c":["-- two REPEATABLE READ transactions both update the same product row","-- the second one to commit:"],"a":"40001","why":"serialization_failure: the transaction saw a snapshot that is no longer valid. Retry the whole transaction.","kind":"pg"},{"c":["await db.customer.create({","  data: { name: 'Dup', email: 'ben@example.com' },","});","// Prisma 7: which error code?"],"a":"P2002","why":"P2002: unique constraint failed. The PostgreSQL code 23505 is in e.meta.driverAdapterError.cause.originalCode.","kind":"p7"},{"c":["await db.order.create({ data: { customerId: 9999 } });","// Prisma 7: which error code?"],"a":"P2003","why":"P2003: foreign key constraint failed (PostgreSQL 23503).","kind":"p7"},{"c":["await db.review.delete({ where: { id: 9999 } });","// no review 9999 exists. Prisma 7: which error code?"],"a":"P2025","why":"P2025: the record to delete (or update) was not found. Prisma 8’s deleteFirst returns null instead.","kind":"p7"},{"c":["await db.customer.delete({ where: { id: 1 } });","// customer 1 has orders. Prisma 7: which error code?"],"a":"P2003","why":"P2003: the orders foreign key refuses the delete (PostgreSQL 23503).","kind":"p7"},{"c":["await db.orm.public.Customer.upsert({","  create: { name: 'Amina', email: 'amina@example.com' },","  update: { city: 'Rabat' },","});   // amina@example.com exists; no conflictOn","// Prisma 8: e.sqlState?"],"a":"23505","why":"Without conflictOn the conflict target is the primary key, so the insert hits the email unique constraint: 23505.","kind":"pg"}];
+const PG_ERR_NAMES = {"22012":"division_by_zero","23502":"not_null_violation","23503":"foreign_key_violation","23505":"unique_violation","23514":"check_violation","40001":"serialization_failure","42703":"undefined_column","57014":"query_canceled","22P02":"invalid_text_representation","42P01":"undefined_table","25P02":"in_failed_sql_transaction","40P01":"deadlock_detected"};
+const PRISMA_TRANS = [{"p7":"db.customer.findUnique({ where: { id: 1 } })","o":["db.orm.public.Customer.first({ id: 1 })","db.orm.public.Customer.findUnique({ id: 1 })","db.customer.first({ id: 1 })","db.orm.public.Customer.where({ id: 1 }).all()"],"why":"first(filter) returns the row or null. where(...).all() would return an array."},{"p7":"db.customer.findMany({ where: { city: 'London' } })","o":["db.orm.public.Customer.where({ city: 'London' }).all()","db.orm.public.Customer.findMany({ city: 'London' })","db.orm.public.Customer.where({ city: 'London' })","db.orm.public.Customer.all({ city: 'London' })"],"why":"A built query runs when you call .all() (or await it); without it you only have a query value."},{"p7":"db.customer.findMany({ select: { id: true, name: true } })","o":["db.orm.public.Customer.select('id', 'name').all()","db.orm.public.Customer.select({ id: true, name: true }).all()","db.orm.public.Customer.all().select('id', 'name')","db.orm.public.Customer.fields(['id', 'name'])"],"why":"select takes field names as arguments in Prisma 8."},{"p7":"db.product.findMany({ orderBy: { priceCents: 'desc' }, take: 5 })","o":["db.orm.public.Product.orderBy((p) => p.priceCents.desc()).limit(5).all()","db.orm.public.Product.orderBy({ priceCents: 'desc' }).take(5).all()","db.orm.public.Product.sort('priceCents').limit(5).all()","db.orm.public.Product.limit(5).all().orderBy('priceCents')"],"why":"orderBy takes a callback returning column.asc()/.desc(); take becomes limit."},{"p7":"db.product.findMany({ where: { OR: [{ stock: 0 }, { priceCents: { gt: 40000 } }] } })","o":["db.orm.public.Product.where((p) => or(p.stock.eq(0), p.priceCents.gt(40000))).all()","db.orm.public.Product.where({ OR: [{ stock: 0 }, { priceCents: { gt: 40000 } }] }).all()","db.orm.public.Product.or({ stock: 0 }, { priceCents: 40000 }).all()","db.orm.public.Product.where((p) => p.stock.eq(0) || p.priceCents.gt(40000)).all()"],"why":"or() comes from @prisma/orm-postgres/orm-client. A JavaScript || would just pick one condition."},{"p7":"db.customer.findUnique({ where: { id: 1 }, include: { orders: true } })","o":["db.orm.public.Customer.where({ id: 1 }).include('orders').first()","db.orm.public.Customer.first({ id: 1, include: { orders: true } })","db.orm.public.Customer.join('orders').first({ id: 1 })","db.orm.public.Customer.where({ id: 1 }).first().include('orders')"],"why":"include is a step before the terminal first(); Prisma 8 loads it in the same SQL statement."},{"p7":"db.customer.findMany({ select: { name: true, _count: { select: { orders: true } } } })","o":["db.orm.public.Customer.select('name').include('orders', (o) => o.count()).all()","db.orm.public.Customer.select('name', '_count').all()","db.orm.public.Customer.select('name').count('orders').all()","db.orm.public.Customer.select({ name: true, _count: { orders: true } }).all()"],"why":"A count reducer inside include; the result is { name, orders: 2 }."},{"p7":"db.order.create({ data: { customerId: 1, items: { create: [{ productId: 3, quantity: 1, unitPriceCents: 4900 }] } } })","o":["db.orm.public.Order.create({ customerId: 1, items: (items) => items.create([{ productId: 3, quantity: 1, unitPriceCents: 4900 }]) })","db.orm.public.Order.create({ data: { customerId: 1, items: { create: [...] } } })","db.orm.public.Order.create({ customerId: 1 }).items.create([...])","db.orm.public.Order.insert({ customerId: 1, items: [...] })"],"why":"No data wrapper; nested writes take a callback."},{"p7":"db.customer.update({ where: { id: 2 }, data: { city: 'Leeds' } })","o":["db.orm.public.Customer.where({ id: 2 }).updateFirst({ city: 'Leeds' })","db.orm.public.Customer.update({ where: { id: 2 }, data: { city: 'Leeds' } })","db.orm.public.Customer.updateFirst({ id: 2 }, { city: 'Leeds' })","db.orm.public.Customer.first({ id: 2 }).update({ city: 'Leeds' })"],"why":"Filter first with where(), then a write terminal."},{"p7":"db.order.updateMany({ where: { status: 'pending' }, data: { status: 'cancelled' } })","o":["db.orm.public.Order.where({ status: 'pending' }).updateAndCount({ status: 'cancelled' })","db.orm.public.Order.updateMany({ status: 'pending' }, { status: 'cancelled' })","db.orm.public.Order.where({ status: 'pending' }).updateFirst({ status: 'cancelled' })","db.orm.public.Order.update({ status: 'cancelled' })"],"why":"updateAndCount returns the number of rows (updateAll returns the rows). updateFirst changes one row."},{"p7":"db.customer.upsert({ where: { email }, create: data, update: { city } })","o":["db.orm.public.Customer.upsert({ create: data, update: { city }, conflictOn: ['email'] })","db.orm.public.Customer.upsert({ create: data, update: { city } })","db.orm.public.Customer.where({ email }).upsert({ create: data, update: { city } })","db.orm.public.Customer.upsert({ where: { email }, create: data, update: { city } })"],"why":"Without conflictOn the conflict target is the primary key, and an existing email fails with 23505."},{"p7":"db.review.deleteMany({})","o":["db.orm.public.Review.where(all()).deleteAll()","db.orm.public.Review.deleteAll()","db.orm.public.Review.deleteMany({})","db.orm.public.Review.truncate()"],"why":"Prisma 8 refuses an unfiltered delete; where(all()) states the intent."},{"p7":"db.product.aggregate({ _avg: { priceCents: true } })","o":["db.orm.public.Product.aggregate((a) => ({ avg: a.avg('priceCents') }))","db.orm.public.Product.aggregate({ _avg: { priceCents: true } })","db.orm.public.Product.avg('priceCents')","db.orm.public.Product.select('priceCents').avg().all()"],"why":"aggregate takes a callback that names each result."},{"p7":"db.order.groupBy({ by: ['status'], _count: true })","o":["db.orm.public.Order.groupBy('status').aggregate((a) => ({ n: a.count() }))","db.orm.public.Order.groupBy({ by: ['status'], _count: true })","db.orm.public.Order.aggregate((a) => a.count()).groupBy('status')","db.orm.public.Order.select('status').count().all()"],"why":"groupBy(field) then aggregate(...)."},{"p7":"db.$transaction(async (tx) => { … tx.order.create(…) … })","o":["db.transaction(async (tx) => { … tx.orm.public.Order.create(…) … })","db.$transaction(async (tx) => { … tx.orm.public.Order.create(…) … })","db.orm.transaction(async (tx) => { … tx.Order.create(…) … })","db.begin(); …; db.commit()"],"why":"db.transaction; inside, queries go through tx.orm."},{"p7":"db.$queryRaw`SELECT name FROM customers WHERE city = ${city}`","o":["db.query(db.raw.sql`SELECT name FROM customers WHERE city = ${city}`.returnsRow({ name: 'pg/text@1' }).build())","db.$queryRaw`SELECT name FROM customers WHERE city = ${city}`","db.raw(`SELECT name FROM customers WHERE city = '${city}'`)","db.query('SELECT name FROM customers WHERE city = ' + city)"],"why":"The raw lane: a tagged template (parameters), declared row types, build(), then db.query. The last two options are injectable."},{"p7":"pnpm prisma generate","o":["pnpm prisma contract emit","pnpm prisma generate","pnpm prisma db update","pnpm prisma build"],"why":"emit writes contract.json and contract.d.ts, which you commit."},{"p7":"pnpm prisma migrate dev --name add_wishlist","o":["pnpm prisma migration plan --name add_wishlist && pnpm prisma db migrate","pnpm prisma migrate dev --name add_wishlist","pnpm prisma db push --name add_wishlist","pnpm prisma contract emit --migrate"],"why":"plan writes the migration for review; db migrate applies it. (db update is the quick path without a file.)"},{"p7":"pnpm prisma migrate deploy","o":["pnpm prisma db migrate","pnpm prisma migrate deploy","pnpm prisma db update","pnpm prisma db init"],"why":"db migrate applies planned migrations in every environment."},{"p7":"e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002'","o":["SqlQueryError.is(e) && e.sqlState === '23505'","e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002'","e.code === 'P2002'","SqlQueryError.is(e) && e.sqlState === 'P2002'"],"why":"Prisma 8 keeps PostgreSQL’s SQLSTATE codes; SqlQueryError comes from @prisma/orm-family-sql/errors."}];
+
+/* ---------- Volume 9 tools: live pg editors, pg playground, injection lab, Prisma 7 → 8 drill, error-code drill ---------- */
+/* Runs reader code against the pg look-alike (pgShim, below) on a fresh copy of the database. Queued with the SQL editors. */
+function pgRunLive(seed, code) {
+  const job = sqlQueue.then(() => sqlEngine()).then(async db => {
+    await db.exec(SQL_RESET);
+    if (SQL_SEEDS[seed]) await db.exec(SQL_SEEDS[seed]);
+    if (typeof window.__jsx !== 'function') throw new Error('The TypeScript compiler (react-runtime.js) did not load.');
+    const run = pgRunCode(code, pgShim(async () => db), window.__jsx);
+    const limit = new Promise(resolve => setTimeout(() => resolve([{ t: 'err', s: 'Stopped after 15 seconds (is something waiting forever, such as a client that was never released?)' }]), 15000));
+    return Promise.race([run, limit]);
+  });
+  sqlQueue = job.catch(() => {});
+  return job;
+}
+function pgBind(w, getCode, getSeed, out) {
+  const run = async () => {
+    const btn = $('.sql-run', w); btn.disabled = true;
+    out.innerHTML = '<p class="sql-note">' + (sqlDbPromise ? 'Running…' : 'Starting PostgreSQL 19 in your browser (first run only, a few seconds)…') + '</p>';
+    const t0 = performance.now();
+    try {
+      const lines = await pgRunLive(getSeed(), getCode());
+      out.innerHTML = D.pgConsole(lines) + '<p class="sql-note">Ran live on PostgreSQL 19 in ' + Math.round(performance.now() - t0) + ' ms, on a fresh copy of the database.</p>';
+    } catch (e) {
+      out.innerHTML = '<div class="sql-err"><b>Could not start PostgreSQL.</b> ' + esc(e.message) + '</div>';
+    }
+    btn.disabled = false;
+  };
+  $('.sql-run', w).addEventListener('click', run);
+  $('.sql-in', w).addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); const t = e.target, a = t.selectionStart; t.setRangeText('  ', a, t.selectionEnd, 'end'); }
+  });
+  return run;
+}
+function pgWidget(w) {
+  const input = $('.sql-in', w), out = $('.sql-out', w);
+  pgBind(w, () => input.value, () => w.dataset.seed || 'shop', out);
+  $('.sql-reset', w).addEventListener('click', () => { input.value = $('.sql-orig', w).value; });
+}
+
+const PG_EXAMPLES = [
+  ['Query with a parameter', "import { Pool } from 'pg';\nconst pool = new Pool({ connectionString: process.env.DATABASE_URL });\n\nconst { rows } = await pool.query(\n  'SELECT id, name, price_cents FROM products WHERE price_cents < $1 ORDER BY price_cents',\n  [5000]\n);\nconsole.log(rows);"],
+  ['Typed rows', "import { Pool } from 'pg';\nconst pool = new Pool();\n\ntype OrderRow = { id: number; name: string; status: string; total: string };\n\nconst { rows } = await pool.query<OrderRow>(`\n  SELECT o.id, c.name, o.status, sum(oi.quantity * oi.unit_price_cents) AS total\n  FROM orders o\n  JOIN customers c ON c.id = o.customer_id\n  JOIN order_items oi ON oi.order_id = o.id\n  GROUP BY o.id, c.name\n  ORDER BY o.id`);\nfor (const r of rows) console.log(r.id, r.name, r.status, Number(r.total) / 100);"],
+  ['Transaction helper', "import { Pool } from 'pg';\nimport type { PoolClient } from 'pg';\nconst pool = new Pool();\n\nasync function withTransaction<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {\n  const client = await pool.connect();\n  try {\n    await client.query('BEGIN');\n    const result = await fn(client);\n    await client.query('COMMIT');\n    return result;\n  } catch (err) {\n    await client.query('ROLLBACK');\n    throw err;\n  } finally {\n    client.release();\n  }\n}\n\nconst left = await withTransaction(async (c) => {\n  const r = await c.query('UPDATE products SET stock = stock - 1 WHERE id = $1 AND stock >= 1 RETURNING stock', [5]);\n  if (r.rowCount === 0) throw new Error('Sold out');\n  return r.rows[0].stock;\n});\nconsole.log('Vista 27 left:', left);"],
+  ['Error codes', "import { Pool, DatabaseError } from 'pg';\nconst pool = new Pool();\n\ntry {\n  await pool.query('INSERT INTO customers (name, email) VALUES ($1, $2)', ['Amina again', 'amina@example.com']);\n} catch (e) {\n  if (e instanceof DatabaseError && e.code === '23505') console.log('That email is already registered (' + e.constraint + ')');\n  else throw e;\n}"],
+  ['int8 parser', "import { Pool, types } from 'pg';\ntypes.setTypeParser(20, (v) => BigInt(v));   // int8 → BigInt\nconst pool = new Pool();\n\nconst { rows } = await pool.query('SELECT count(*) AS n, sum(stock) AS stock FROM products');\nconsole.log(rows[0], typeof rows[0].n);"],
+  ['Dynamic sort (allowlist)', "import { Pool } from 'pg';\nconst pool = new Pool();\n\nconst SORTABLE = { price: 'price_cents', name: 'name' } as const;\n\nasync function listProducts(sort: string, dir: string) {\n  const column = SORTABLE[sort as keyof typeof SORTABLE];\n  if (!column) throw new Error('Unknown sort: ' + sort);\n  const direction = dir === 'desc' ? 'DESC' : 'ASC';\n  const { rows } = await pool.query(`SELECT name, price_cents FROM products ORDER BY ${column} ${direction} LIMIT 3`);\n  return rows;\n}\nconsole.log(await listProducts('price', 'desc'));\nconsole.log(await listProducts('name; DROP TABLE products', 'asc'));"],
+  ['Batch insert with UNNEST', "import { Pool } from 'pg';\nconst pool = new Pool();\n\nconst names = ['Cable 1m', 'Cable 3m', 'Cable 5m'];\nconst prices = [1200, 1800, 2400];\n\n// one statement, two array parameters, any number of rows\nconst r = await pool.query(\n  `INSERT INTO products (name, category_id, price_cents, stock)\n   SELECT n, 6, p, 50 FROM unnest($1::text[], $2::int[]) AS t(n, p)\n   RETURNING id, name`,\n  [names, prices]\n);\nconsole.log(r.rowCount, r.rows);"]
+];
+function pgPlay(host) {
+  host.innerHTML = '<div class="widget sqlbox pgbox pgplay"><h4>pg playground: TypeScript against PostgreSQL 19</h4>' +
+    '<p class="hint">Write Node.js-style code with <code>import { Pool } from \'pg\'</code>. It runs in your browser against a fresh my-shop database, through a small look-alike of pg 8.23 (Pool, Client, query, connect/release, types, DatabaseError, escapeIdentifier). Ctrl+Enter runs.</p>' +
+    '<div class="nx-chips">' + PG_EXAMPLES.map((x, i) => '<button type="button" class="chip" data-i="' + i + '">' + esc(x[0]) + '</button>').join('') + '</div>' +
+    '<div class="sql-bar"><span class="sql-label">TypeScript · pg · PostgreSQL 19 · my-shop</span><span class="sql-btns"><button type="button" class="btn primary sql-run">Run ▶</button></span></div>' +
+    '<textarea class="sql-in pg-in" spellcheck="false" autocapitalize="off" autocomplete="off" rows="16" aria-label="TypeScript code">' + esc(PG_EXAMPLES[0][1]) + '</textarea>' +
+    '<div class="sql-out" aria-live="polite"><p class="sql-note">Press Run to execute.</p></div></div>';
+  const w = $('.pgplay', host), input = $('.sql-in', w);
+  const run = pgBind(w, () => input.value, () => 'shop', $('.sql-out', w));
+  $$('.chip', w).forEach(b => b.addEventListener('click', () => { input.value = PG_EXAMPLES[+b.dataset.i][1]; run(); }));
+}
+
+/* Injection lab: the same input through string concatenation and through a parameter, each on a fresh my-shop. */
+const INJ_MODES = {
+  search: { label: 'Product search box', unsafe: v => "SELECT id, name FROM products WHERE name ILIKE '%" + v + "%'", safe: ['SELECT id, name FROM products WHERE name ILIKE $1', v => ['%' + v + '%']], hint: 'A shop search: the input should only ever be text to look for.' },
+  login: { label: 'Login by email', unsafe: v => "SELECT id, name, email FROM customers WHERE email = '" + v + "'", safe: ['SELECT id, name, email FROM customers WHERE email = $1', v => [v]], hint: 'A login lookup (password check omitted): it should find at most the one matching customer.' }
+};
+const INJ_INPUTS = [
+  ['search', 'mouse', 'Normal input'],
+  ['search', "x%'; DELETE FROM reviews; --", 'Delete every review'],
+  ['search', "x%' UNION SELECT id, email FROM customers; --", 'Steal emails with UNION'],
+  ['search', "x%'; UPDATE products SET price_cents = 1; --", 'Make everything cost 1 cent'],
+  ['login', 'ben@example.com', 'Normal login'],
+  ['login', "' OR '1'='1", 'Log in as anyone'],
+  ['login', "x'; DROP TABLE reviews; --", 'Drop a table']
+];
+async function injRun(mode, kind, input) {
+  const m = INJ_MODES[mode];
+  const job = sqlQueue.then(() => sqlEngine()).then(async db => {
+    await db.exec(SQL_RESET); await db.exec(SQL_SEEDS.shop);
+    let sql, params = null, results;
+    try {
+      if (kind === 'unsafe') { sql = m.unsafe(input); results = await db.exec(sql, { parsers: SQL_RAW, rowMode: 'array' }); }
+      else { sql = m.safe[0]; params = m.safe[1](input); results = [await db.query(sql, params, { parsers: SQL_RAW, rowMode: 'array' })]; }
+      results = { results: results.map(r => ({ fields: (r.fields || []).map(f => f.name), rows: (r.rows || []).slice(0, 20), affected: r.affectedRows || 0, more: Math.max(0, (r.rows || []).length - 20) })) };
+    } catch (e) { results = { error: { message: e.message, detail: e.detail, hint: e.hint } }; }
+    await db.exec('ROLLBACK');
+    const table = (await db.query("SELECT to_regclass('public.reviews') IS NOT NULL AS t")).rows[0].t;
+    const reviews = table ? +(await db.query('SELECT count(*)::int AS n FROM reviews')).rows[0].n : 0;
+    const oneCent = +(await db.query('SELECT count(*)::int AS n FROM products WHERE price_cents = 1')).rows[0].n;
+    return { sql, params, results, after: { reviews, oneCent, table } };
+  });
+  sqlQueue = job.catch(() => {});
+  return job;
+}
+function injectionWidget(w) {
+  const sid = uid('inj');
+  w.innerHTML = '<h4>SQL injection lab</h4><p class="hint">Type what a visitor might type. The lab runs it twice on a fresh copy of my-shop: once pasted into the SQL (as a template literal would), once as a parameter. Then it checks what is left of the database.</p>' +
+    '<div class="sql-bar"><label class="field-in" for="' + sid + '-m" style="min-width:220px"><span>Form</span><select id="' + sid + '-m">' + Object.entries(INJ_MODES).map(([k, m]) => '<option value="' + k + '">' + esc(m.label) + '</option>').join('') + '</select></label></div>' +
+    '<div class="nx-chips">' + INJ_INPUTS.map((x, i) => '<button type="button" class="chip" data-i="' + i + '">' + esc(x[2]) + '</button>').join('') + '</div>' +
+    '<label class="field-in" for="' + sid + '-v"><span>Input typed by the visitor</span><input id="' + sid + '-v" type="text" spellcheck="false" autocomplete="off" value="' + esc(INJ_INPUTS[1][1]) + '"></label>' +
+    '<p class="hint inj-hint"></p><div class="row-btns"><button type="button" class="btn primary inj-run">Run both ▶</button></div>' +
+    '<div class="inj-grid"><div class="inj-col bad"><h5>Concatenated (unsafe)</h5><div class="inj-out"></div></div><div class="inj-col good"><h5>Parameterised (safe)</h5><div class="inj-out"></div></div></div>';
+  const sel = $('#' + sid + '-m', w), inp = $('#' + sid + '-v', w), outs = $$('.inj-out', w), btn = $('.inj-run', w);
+  const hint = () => { $('.inj-hint', w).textContent = INJ_MODES[sel.value].hint; };
+  const verdict = (r, mode) => {
+    const lost = [];
+    if (!r.after.table) lost.push('the reviews table was dropped');
+    else if (r.after.reviews < 8) lost.push((8 - r.after.reviews) + ' of 8 reviews deleted');
+    if (r.after.oneCent) lost.push(r.after.oneCent + ' products now cost 1 cent');
+    const rows = r.results.results ? r.results.results.reduce((n, x) => n + x.rows.length + (x.more || 0), 0) : 0;
+    if (mode === 'login' && rows > 1) lost.push('the login query matched ' + rows + ' customers');
+    if (r.results.results && r.results.results.some(x => x.fields.includes('name') && x.rows.some(row => String(row[1]).includes('@')))) lost.push('customer emails leaked into the results');
+    return lost.length ? '<div class="sql-err"><b>Damage:</b> ' + esc(lost.join('; ')) + '.</div>' : '<p class="sql-note inj-ok">Database intact. Only the intended data was returned.</p>';
+  };
+  const show = (el, r, mode) => {
+    el.innerHTML = C(r.sql + (r.params ? '\n-- $1 = ' + JSON.stringify(r.params[0]) : ''), { lang: 'sql' }) + D.sqlResult(r.results) + verdict(r, mode);
+    initWidgets(el);
+  };
+  const run = async () => {
+    btn.disabled = true;
+    outs.forEach(o => { o.innerHTML = '<p class="sql-note">' + (sqlDbPromise ? 'Running…' : 'Starting PostgreSQL 19 in your browser (first run only)…') + '</p>'; });
+    try {
+      const mode = sel.value, v = inp.value;
+      show(outs[0], await injRun(mode, 'unsafe', v), mode);
+      show(outs[1], await injRun(mode, 'safe', v), mode);
+    } catch (e) { outs.forEach(o => { o.innerHTML = '<div class="sql-err"><b>Could not start PostgreSQL.</b> ' + esc(e.message) + '</div>'; }); }
+    btn.disabled = false;
+  };
+  $$('.chip', w).forEach(b => b.addEventListener('click', () => { const x = INJ_INPUTS[+b.dataset.i]; sel.value = x[0]; inp.value = x[1]; hint(); run(); }));
+  sel.addEventListener('change', hint); btn.addEventListener('click', run);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+  hint();
+}
+
+function prismaTransWidget(w) {
+  mcDrill(w, 'prismatrans', 'Prisma 7 → Prisma 8', 'Here is a Prisma 7 query or command. Which is the Prisma 8 equivalent? Every correct answer was type-checked against the my-shop contract with Prisma 8.0.1.',
+    PRISMA_TRANS.map(it => Object.assign({ c: ['// Prisma 7'].concat(it.p7.split('\n')) }, it)),
+    it => { const order = shuffle(it.o.map((_, k) => k)); return { ask: 'Prisma 8:', opts: order.map(k => '<code>' + esc(it.o[k]) + '</code>'), a: order.indexOf(0) }; });
+}
+const PG_ERR_OPTS = ['23505', '23503', '23514', '23502', '22P02', '42P01', '42703', '25P02', '57014', '40P01', '40001'];
+const P7_ERR_OPTS = ['P2002', 'P2003', 'P2025'];
+function pgErrorWidget(w) {
+  mcDrill(w, 'pgerror', 'Which error code?', 'What does the database (or Prisma 7) report? PostgreSQL codes were recorded by running each statement on my-shop; Prisma codes with Prisma 7.10.1.',
+    PG_ERR.map(it => Object.assign({}, it, { why: (it.kind === 'pg' ? it.a + ' ' + (PG_ERR_NAMES[it.a] || '') + (it.msg ? ' ("' + it.msg + '"). ' : '. ') : '') + it.why })),
+    it => {
+      if (it.kind === 'p7') return { ask: 'Prisma 7 error code:', opts: P7_ERR_OPTS, a: P7_ERR_OPTS.indexOf(it.a) };
+      const wrong = shuffle(PG_ERR_OPTS.filter(c => c !== it.a)).slice(0, 3);
+      const opts = shuffle([it.a].concat(wrong));
+      return { ask: 'SQLSTATE code:', opts: opts.map(c => esc(c + ' ' + (PG_ERR_NAMES[c] || ''))), a: opts.indexOf(it.a) };
+    });
+}
+
 const UT_BASE = "type User = {\n  id: number;\n  name: string;\n  email: string;\n  password: string;\n  role?: 'admin' | 'member';\n};\n\ndeclare function getUser(id: number): Promise<User>;\ndeclare function updateUser(id: number, data: Partial<User>): Promise<User>;";
 const UT = [
   ['Partial<User>', "{\n  id?: number;\n  name?: string;\n  email?: string;\n  password?: string;\n  role?: 'admin' | 'member';\n}", 'Every property becomes optional. Used for update forms and PATCH bodies.'],
@@ -7376,6 +7725,7 @@ route();
     ['book6.js', typeof BOOK6_LESSONS !== 'undefined'],
     ['book7.js', typeof BOOK7_LESSONS !== 'undefined'],
     ['book8.js', typeof BOOK8_LESSONS !== 'undefined'],
+    ['book9.js', typeof BOOK9_LESSONS !== 'undefined'],
     ['react-runtime.js', typeof REACT_RT !== 'undefined'],
     ['tw-runtime.js', typeof TW_RT !== 'undefined'],
     ['app.js', typeof BOOKS !== 'undefined']
